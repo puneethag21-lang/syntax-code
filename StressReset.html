@@ -1,452 +1,521 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
+<meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>StressReset MVP</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+<title>StressReset Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#080b12;--dark2:#0d1018;--dark3:#131720;
+  --panel:#161c28;--border:#1e2535;--border2:#252e42;
+  --red:#ff3d5a;--red-glow:rgba(255,61,90,.3);
+  --amber:#f59e0b;--amber-glow:rgba(245,158,11,.25);
+  --blue:#38bdf8;--blue-dark:#0ea5e9;--blue-glow:rgba(56,189,248,.25);
+  --teal:#2dd4bf;--teal-glow:rgba(45,212,191,.25);
+  --green:#4ade80;--green-glow:rgba(74,222,128,.2);
+  --violet:#a78bfa;--violet-glow:rgba(167,139,250,.2);
+  --rose:#fb7185;
+  --text:#e2e8f8;--text2:#8892aa;--text3:#444f66;
+  --font-display:'Cormorant Garamond',serif;
+  --font-body:'Outfit',sans-serif;
+}
+html,body{height:100%;overflow:hidden;background:var(--dark)}
+body{font-family:var(--font-body);color:var(--text);cursor:none}
 
-  :root {
-    --dark-bg: #0d0f14;
-    --dark-surface: #161a23;
-    --dark-border: #252b38;
-    --accent: #e84855;
-    --accent-glow: rgba(232, 72, 85, 0.4);
-    --text-primary: #e8eaf0;
-    --text-muted: #5a6278;
-    --calm-bg: #0a1628;
-    --calm-mid: #0f2040;
-    --calm-accent: #4fc3f7;
-    --calm-glow: rgba(79, 195, 247, 0.35);
-    --calm-text: #b3d9f0;
-    --relax-bg: #0d1a12;
-    --relax-accent: #4caf82;
-    --relax-glow: rgba(76, 175, 130, 0.35);
-  }
+/* ── CURSOR ── */
+#cursor{position:fixed;width:8px;height:8px;background:var(--blue);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .15s,height .15s;mix-blend-mode:screen}
+#cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(56,189,248,.4);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:all .08s ease;mix-blend-mode:screen}
 
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--dark-bg);
-    color: var(--text-primary);
-    min-height: 100vh;
-    overflow: hidden;
-  }
+/* ── PARTICLES ── */
+#particle-canvas{position:fixed;inset:0;z-index:0;opacity:.5}
 
-  /* ── PAGE SYSTEM ── */
-  .page {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.6s ease;
-  }
-  .page.active {
-    opacity: 1;
-    pointer-events: all;
-  }
+/* ── PAGES ── */
+.page{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .9s cubic-bezier(.4,0,.2,1)}
+.page.active{opacity:1;pointer-events:all}
 
-  /* ══════════════════════════════
-     PAGE 1 – DETECTION
-  ══════════════════════════════ */
-  #page-detect {
-    background: var(--dark-bg);
-  }
+/* ── TOPBAR ── */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;background:rgba(8,11,18,.75);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.topbar-logo{font-family:var(--font-display);font-size:1.2rem;font-weight:300;letter-spacing:.06em}
+.topbar-logo span{color:var(--blue);font-style:italic}
+.topbar-right{display:flex;align-items:center;gap:.8rem}
+.icon-btn{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;color:var(--text2);font-size:.9rem;user-select:none}
+.icon-btn:hover{border-color:var(--blue);color:var(--blue);background:rgba(56,189,248,.06)}
+.icon-btn.active-sound{border-color:rgba(56,189,248,.5);color:var(--blue);background:rgba(56,189,248,.08)}
+.session-badge{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:100px;padding:.3rem .9rem;font-size:.75rem;color:var(--green);letter-spacing:.06em}
 
-  .detect-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-    align-items: center;
-    max-width: 900px;
-    width: 100%;
-    padding: 2rem;
-  }
+/* ── SETTINGS PANEL ── */
+#settings-panel{position:fixed;top:0;right:-360px;width:340px;height:100%;background:var(--panel);border-left:1px solid var(--border);z-index:200;padding:5rem 1.5rem 2rem;transition:right .4s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+#settings-panel.open{right:0}
+.settings-title{font-family:var(--font-display);font-size:1.4rem;font-style:italic;margin-bottom:1.8rem}
+.setting-group{margin-bottom:1.5rem}
+.setting-label{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.7rem}
+.setting-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.setting-name{font-size:.85rem;color:var(--text2)}
+.toggle{width:38px;height:20px;background:var(--border2);border-radius:100px;position:relative;cursor:none;transition:background .25s}
+.toggle.on{background:var(--blue-dark)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left .25s}
+.toggle.on::after{left:21px}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.mode-btn{background:var(--dark3);border:1px solid var(--border);border-radius:10px;padding:.6rem;font-family:var(--font-body);font-size:.78rem;color:var(--text2);cursor:none;transition:all .2s;text-align:center}
+.mode-btn.active{border-color:var(--blue);color:var(--blue);background:rgba(56,189,248,.06)}
+.threshold-slider,.vol-slider{width:100%;accent-color:var(--blue);margin-top:.4rem;cursor:none}
 
-  .detect-info h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 400;
-    line-height: 1.2;
-    margin-bottom: 1rem;
-    color: var(--text-primary);
-  }
-  .detect-info h1 em {
-    font-style: italic;
-    color: var(--accent);
-  }
-  .detect-info p {
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    line-height: 1.7;
-    margin-bottom: 1.5rem;
-  }
+/* ══════════════════ PAGE 1 ══════════════════ */
+#page-detect{background:radial-gradient(ellipse at 30% 50%,rgba(255,61,90,.04),transparent 60%),var(--dark)}
+.detect-layout{display:grid;grid-template-columns:1fr 480px;gap:2.5rem;max-width:1060px;width:100%;padding:2rem;margin-top:3rem}
+.detect-left{display:flex;flex-direction:column;justify-content:center;gap:1.4rem}
+.tag-line{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);display:flex;align-items:center;gap:.5rem}
+.tag-line::before{content:'';width:20px;height:1px;background:var(--text3)}
+.big-title{font-family:var(--font-display);font-size:clamp(2.8rem,5vw,4.2rem);font-weight:300;line-height:1.1}
+.big-title em{font-style:italic;color:var(--red)}
+.metric-row{display:flex;gap:.8rem;flex-wrap:wrap}
+.metric-card{flex:1;min-width:110px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
+.metric-card .mc-val{font-family:var(--font-display);font-size:1.9rem;font-weight:300;line-height:1}
+.metric-card .mc-label{font-size:.7rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:.3rem}
+.metric-card.red .mc-val{color:var(--red)}
+.metric-card.amber .mc-val{color:var(--amber)}
+.metric-card.green .mc-val{color:var(--green)}
+.waveform-wrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem;overflow:hidden}
+.waveform-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem}
+#waveform-canvas{width:100%;height:50px;display:block}
+.status-strip{display:flex;align-items:center;gap:.8rem}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.pulse-dot.red{background:var(--red);animation:blink .6s infinite}
+.pulse-dot.amber{background:var(--amber);animation:blink 1s infinite}
+.pulse-dot.green{background:var(--green)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.status-text{font-size:.88rem;color:var(--text2)}
+.cdown-wrap{display:flex;align-items:center;gap:.8rem}
+.cdown-ring{position:relative;width:48px;height:48px}
+.cdown-ring svg{transform:rotate(-90deg)}
+.cdown-ring circle{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.cdown-ring .track{stroke:var(--border2)}
+.cdown-ring .fill{stroke:var(--red)}
+.cdown-ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.cdown-wrap span{font-size:.85rem;color:var(--text2)}
+.detect-right{display:flex;flex-direction:column;gap:.8rem}
+.video-frame{position:relative;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--border);aspect-ratio:4/3;box-shadow:0 0 80px rgba(0,0,0,.8)}
+.video-frame video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+.video-frame canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+.corner{position:absolute;width:18px;height:18px;border-color:var(--blue);border-style:solid;opacity:.6}
+.corner.tl{top:12px;left:12px;border-width:2px 0 0 2px}
+.corner.tr{top:12px;right:12px;border-width:2px 2px 0 0}
+.corner.bl{bottom:12px;left:12px;border-width:0 0 2px 2px}
+.corner.br{bottom:12px;right:12px;border-width:0 2px 2px 0}
+.video-scanline{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.4;animation:scanline 3s linear infinite}
+@keyframes scanline{0%{top:0}100%{top:100%}}
+.stress-alert{position:absolute;inset:0;background:rgba(255,61,90,.12);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s;border-radius:20px}
+.stress-alert.show{opacity:1}
+.stress-alert-inner{background:rgba(8,11,18,.85);border:1px solid rgba(255,61,90,.4);border-radius:16px;padding:1.2rem 2rem;text-align:center}
+.stress-alert-inner p{font-family:var(--font-display);font-size:1.4rem;font-style:italic;color:var(--red);margin-bottom:.3rem}
+.stress-alert-inner span{font-size:.78rem;color:var(--text2)}
+.prox-meter{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
+.prox-head{display:flex;justify-content:space-between;margin-bottom:.6rem}
+.prox-head span{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.prox-track{height:8px;background:var(--dark3);border-radius:100px;overflow:hidden}
+.prox-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));width:0%;transition:width .3s ease}
+.prox-segments{display:flex;gap:3px;margin-top:.5rem}
+.prox-seg{flex:1;height:3px;background:var(--border);border-radius:100px;transition:background .3s}
+.history-wrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
+.history-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem}
+#history-canvas{width:100%;height:40px;display:block}
 
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--dark-surface);
-    border: 1px solid var(--dark-border);
-    border-radius: 100px;
-    padding: 0.5rem 1rem;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    transition: all 0.3s ease;
-  }
-  .status-pill.active { color: var(--accent); border-color: var(--accent); }
-  .status-pill.warning { color: #f9a825; border-color: #f9a825; }
-  .status-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-    animation: pulse-dot 1.5s infinite;
-  }
-  @keyframes pulse-dot {
-    0%,100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.7); }
-  }
+/* ══════════════════ PAGE 2 ══════════════════ */
+#page-breathe{background:var(--dark);overflow:hidden}
 
-  .video-wrapper {
-    position: relative;
-    border-radius: 1.5rem;
-    overflow: hidden;
-    background: var(--dark-surface);
-    border: 1px solid var(--dark-border);
-    box-shadow: 0 0 60px rgba(0,0,0,0.6);
-    aspect-ratio: 4/3;
-  }
-  #video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transform: scaleX(-1);
-  }
-  #canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: scaleX(-1);
-  }
+/* aurora BG */
+.aurora{position:absolute;inset:0;z-index:0;overflow:hidden}
+.aurora-layer{position:absolute;border-radius:50%;filter:blur(80px);opacity:0;transition:opacity 4s ease}
+.aurora-layer.a1{width:600px;height:400px;top:-100px;left:-100px;background:radial-gradient(circle,rgba(56,189,248,.12),transparent 70%)}
+.aurora-layer.a2{width:500px;height:500px;bottom:-150px;right:-100px;background:radial-gradient(circle,rgba(167,139,250,.1),transparent 70%)}
+.aurora-layer.a3{width:700px;height:300px;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(45,212,191,.08),transparent 70%)}
+#page-breathe.playing .aurora-layer{opacity:1}
 
-  .stress-bar-wrap {
-    margin-top: 0.75rem;
-    background: var(--dark-surface);
-    border: 1px solid var(--dark-border);
-    border-radius: 100px;
-    height: 6px;
-    overflow: hidden;
-  }
-  .stress-bar {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #4fc3f7, #e84855);
-    border-radius: 100px;
-    transition: width 0.3s ease, background 0.3s ease;
-  }
-  .stress-bar-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    margin-top: 0.4rem;
-  }
+.breathe-layout{display:grid;grid-template-columns:1fr 360px;gap:2.5rem;max-width:960px;width:100%;padding:2rem;align-items:center;position:relative;z-index:1;margin-top:3rem}
+.breathe-left{display:flex;flex-direction:column;align-items:center;gap:1.6rem}
 
-  .stress-detected-msg {
-    display: none;
-    align-items: center;
-    gap: 0.6rem;
-    background: rgba(232,72,85,0.1);
-    border: 1px solid rgba(232,72,85,0.4);
-    border-radius: 100px;
-    padding: 0.6rem 1.2rem;
-    font-size: 0.9rem;
-    color: var(--accent);
-    margin-top: 1rem;
-  }
-  .stress-detected-msg.show { display: inline-flex; }
+/* circle */
+.breath-scene{position:relative;width:300px;height:300px}
+.breath-rings span{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(56,189,248,.08);animation:expand-ring 4s ease-out infinite}
+.breath-rings span:nth-child(2){animation-delay:1.3s}
+.breath-rings span:nth-child(3){animation-delay:2.6s}
+@keyframes expand-ring{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.8);opacity:0}}
+.breath-core{position:absolute;inset:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4rem;transition:transform 4s cubic-bezier(.37,0,.63,1),box-shadow 4s ease,background 4s ease;background:radial-gradient(circle at 35% 35%,rgba(56,189,248,.22),rgba(56,189,248,.05));border:1.5px solid rgba(56,189,248,.3);box-shadow:0 0 60px var(--blue-glow),inset 0 0 30px rgba(56,189,248,.06)}
+.breath-core.inhale{transform:scale(1.3);background:radial-gradient(circle at 35% 35%,rgba(56,189,248,.45),rgba(45,212,191,.15));box-shadow:0 0 120px rgba(56,189,248,.45),0 0 50px var(--blue-glow),inset 0 0 60px rgba(56,189,248,.18);border-color:rgba(56,189,248,.6)}
+.breath-core.exhale{transform:scale(.78);background:radial-gradient(circle at 35% 35%,rgba(167,139,250,.18),rgba(56,189,248,.04));box-shadow:0 0 25px rgba(167,139,250,.15);border-color:rgba(167,139,250,.3)}
+.breath-core.hold{transform:scale(1.1);background:radial-gradient(circle at 35% 35%,rgba(45,212,191,.25),rgba(56,189,248,.08));border-color:rgba(45,212,191,.4)}
+.breath-phase-label{font-family:var(--font-display);font-size:1.2rem;font-style:italic;color:var(--blue);letter-spacing:.04em;transition:opacity .5s;text-shadow:0 0 20px rgba(56,189,248,.5)}
+.breath-count{font-size:.8rem;color:rgba(56,189,248,.5);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.breath-mode-badge{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);border-radius:100px;padding:.35rem 1rem;font-size:.75rem;color:var(--blue);letter-spacing:.08em;text-transform:uppercase}
 
-  /* ══════════════════════════════
-     PAGE 2 – BREATHING
-  ══════════════════════════════ */
-  #page-breathe {
-    background: radial-gradient(ellipse at center, var(--calm-mid) 0%, var(--calm-bg) 70%);
-  }
-  #page-breathe::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: 
-      radial-gradient(circle at 20% 80%, rgba(79,195,247,0.06) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(79,195,247,0.04) 0%, transparent 50%);
-    pointer-events: none;
-  }
+/* arc */
+.progress-arc-wrap{position:relative;width:110px;height:110px}
+.progress-arc-wrap svg{transform:rotate(-90deg)}
+.arc-track{fill:none;stroke:var(--border2);stroke-width:4}
+.arc-fill{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.arc-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.arc-num{font-family:var(--font-display);font-size:1.8rem;font-weight:300}
+.arc-lbl{font-size:.6rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+.affirmation-card{background:linear-gradient(135deg,rgba(45,212,191,.06),rgba(56,189,248,.03));border:1px solid rgba(45,212,191,.15);border-radius:16px;padding:1.1rem 1.3rem;max-width:320px;text-align:center}
+.affirmation-text{font-family:var(--font-display);font-size:1.05rem;font-style:italic;color:var(--teal);line-height:1.6;transition:opacity .6s}
 
-  .breathe-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2.5rem;
-    position: relative;
-    z-index: 1;
-  }
+/* ── MUSIC PLAYER WIDGET ── */
+.music-player{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:1.2rem;display:flex;flex-direction:column;gap:1rem}
+.mp-header{display:flex;align-items:center;justify-content:space-between}
+.mp-now-playing{display:flex;flex-direction:column;gap:.15rem}
+.mp-track-name{font-size:.9rem;color:var(--text);font-weight:400}
+.mp-track-sub{font-size:.72rem;color:var(--text3);letter-spacing:.06em}
+.mp-vinyl{width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--border) 0deg,var(--border2) 60deg,var(--border) 120deg,var(--border2) 180deg,var(--border) 240deg,var(--border2) 300deg,var(--border) 360deg);display:flex;align-items:center;justify-content:center;position:relative;transition:transform .1s}
+.mp-vinyl::after{content:'';width:12px;height:12px;background:var(--dark);border-radius:50%;border:2px solid var(--border2)}
+.mp-vinyl.spinning{animation:spin-vinyl 3s linear infinite}
+@keyframes spin-vinyl{to{transform:rotate(360deg)}}
 
-  .breathe-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.1rem;
-    font-style: italic;
-    color: var(--calm-text);
-    opacity: 0.7;
-    letter-spacing: 0.05em;
-  }
+/* track list */
+.mp-tracks{display:flex;flex-direction:column;gap:.4rem}
+.mp-track-item{display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;border-radius:10px;border:1px solid transparent;cursor:none;transition:all .2s}
+.mp-track-item:hover{background:rgba(255,255,255,.03)}
+.mp-track-item.active{background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.2)}
+.mp-track-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.mp-track-info{flex:1;min-width:0}
+.mp-track-info .tn{font-size:.82rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-track-info .ts{font-size:.68rem;color:var(--text3)}
+.mp-track-dur{font-size:.72rem;color:var(--text3)}
+.mp-track-item.active .tn{color:var(--blue)}
 
-  .circle-container {
-    position: relative;
-    width: 220px;
-    height: 220px;
-  }
-  .breath-ring {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1.5px solid rgba(79,195,247,0.15);
-    animation: ring-expand 4s ease-in-out infinite;
-  }
-  .breath-ring:nth-child(2) { animation-delay: 1.3s; }
-  .breath-ring:nth-child(3) { animation-delay: 2.6s; }
-  @keyframes ring-expand {
-    0% { transform: scale(1); opacity: 0.5; }
-    100% { transform: scale(1.8); opacity: 0; }
-  }
+/* waveform visualizer */
+.mp-visualizer{height:36px;display:flex;align-items:flex-end;gap:2px}
+.mp-vis-bar{flex:1;border-radius:2px 2px 0 0;background:rgba(56,189,248,.25);min-height:3px;transition:height .1s ease}
 
-  .breath-circle {
-    position: absolute;
-    inset: 20px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, rgba(79,195,247,0.35), rgba(79,195,247,0.08));
-    border: 1.5px solid rgba(79,195,247,0.4);
-    box-shadow: 0 0 40px var(--calm-glow), inset 0 0 30px rgba(79,195,247,0.1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1),
-                box-shadow 4s ease;
-  }
-  .breath-circle.inhale {
-    transform: scale(1.25);
-    box-shadow: 0 0 80px var(--calm-glow), 0 0 20px var(--calm-glow), inset 0 0 40px rgba(79,195,247,0.15);
-  }
-  .breath-circle.exhale {
-    transform: scale(0.85);
-    box-shadow: 0 0 20px rgba(79,195,247,0.2), inset 0 0 15px rgba(79,195,247,0.05);
-  }
+/* controls */
+.mp-controls{display:flex;align-items:center;gap:.8rem}
+.mp-btn{background:transparent;border:none;color:var(--text2);cursor:none;font-size:1rem;padding:.3rem;border-radius:8px;transition:all .15s;line-height:1}
+.mp-btn:hover{color:var(--blue)}
+.mp-btn.primary{width:38px;height:38px;background:var(--blue-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;box-shadow:0 0 15px rgba(14,165,233,.3)}
+.mp-btn.primary:hover{background:var(--blue);box-shadow:0 0 25px rgba(56,189,248,.4)}
+.mp-vol-row{display:flex;align-items:center;gap:.6rem}
+.mp-vol-icon{font-size:.85rem;color:var(--text3)}
 
-  .breath-icon {
-    font-size: 1.8rem;
-    color: var(--calm-accent);
-    opacity: 0.9;
-  }
+/* nature sounds */
+.nature-sounds{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem}
+.ns-title{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.8rem}
+.ns-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.ns-btn{background:var(--dark3);border:1px solid var(--border);border-radius:12px;padding:.65rem .7rem;cursor:none;transition:all .2s;display:flex;align-items:center;gap:.5rem}
+.ns-btn:hover{border-color:var(--border2)}
+.ns-btn.on{border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.06)}
+.ns-btn span{font-size:1rem}
+.ns-btn p{font-size:.75rem;color:var(--text2);white-space:nowrap}
+.ns-btn.on p{color:var(--teal)}
 
-  .breath-label {
-    font-family: 'Playfair Display', serif;
-    font-size: 2rem;
-    font-style: italic;
-    color: var(--calm-accent);
-    letter-spacing: 0.02em;
-    min-height: 2.5rem;
-    text-align: center;
-    text-shadow: 0 0 20px var(--calm-glow);
-    transition: opacity 0.5s ease;
-  }
+/* binaural */
+.binaural-row{display:flex;flex-direction:column;gap:.5rem}
+.binaural-chip{display:flex;align-items:center;justify-content:space-between;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--border);cursor:none;transition:all .2s}
+.binaural-chip:hover{border-color:var(--border2)}
+.binaural-chip.on{border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.05)}
+.binaural-chip-left{display:flex;align-items:center;gap:.6rem}
+.binaural-chip-left span{font-size:.7rem;width:22px;height:22px;background:rgba(167,139,250,.1);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--violet)}
+.binaural-chip-left p{font-size:.78rem;color:var(--text2)}
+.binaural-chip-left small{font-size:.64rem;color:var(--text3);display:block}
+.binaural-chip.on p{color:var(--violet)}
 
-  .timer-track {
-    width: 200px;
-    height: 3px;
-    background: rgba(79,195,247,0.15);
-    border-radius: 100px;
-    overflow: hidden;
-  }
-  .timer-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--calm-accent), rgba(79,195,247,0.5));
-    border-radius: 100px;
-    width: 100%;
-    transform-origin: left;
-    transition: transform 1s linear;
-  }
-  .timer-text {
-    font-size: 0.8rem;
-    color: rgba(79,195,247,0.5);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
+/* breathe right */
+.breathe-right{display:flex;flex-direction:column;gap:1rem}
 
-  /* ══════════════════════════════
-     PAGE 3 – RECHECK
-  ══════════════════════════════ */
-  #page-recheck {
-    background: var(--dark-bg);
-    transition: background 0.8s ease;
-  }
-  #page-recheck.relaxed {
-    background: var(--relax-bg);
-  }
+/* ══════════════════ PAGE 3 ══════════════════ */
+#page-recheck{background:var(--dark)}
+.recheck-layout{display:grid;grid-template-columns:1fr 480px;gap:2.5rem;max-width:1060px;width:100%;padding:2rem;align-items:center;margin-top:3rem}
+.recheck-left{display:flex;flex-direction:column;gap:1.4rem}
+.result-title{font-family:var(--font-display);font-size:clamp(2.4rem,4.5vw,3.6rem);font-weight:300;line-height:1.15}
+.result-title em{font-style:italic}
+.result-title.relaxed em{color:var(--green)}
+.result-title.stressed em{color:var(--amber)}
+.score-compare{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.score-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
+.score-box .sb-val{font-family:var(--font-display);font-size:2rem;font-weight:300;line-height:1}
+.score-box .sb-lbl{font-size:.7rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:.3rem}
+.score-box.before .sb-val{color:var(--red)}
+.score-box.after .sb-val{color:var(--green)}
+.affirmations-list{display:flex;flex-direction:column;gap:.5rem}
+.affirmation-item{display:flex;align-items:flex-start;gap:.7rem;font-size:.88rem;color:var(--text2);line-height:1.5}
+.affirmation-item::before{content:'✦';color:var(--teal);flex-shrink:0;margin-top:.1rem;font-size:.7rem}
+.action-row{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.5rem}
+.btn-primary{background:var(--blue-dark);border:none;border-radius:100px;padding:.7rem 1.8rem;font-family:var(--font-body);font-size:.88rem;color:#fff;cursor:none;transition:all .2s;box-shadow:0 0 20px rgba(14,165,233,.3)}
+.btn-primary:hover{background:var(--blue);box-shadow:0 0 30px rgba(56,189,248,.4)}
+.btn-secondary{background:var(--panel);border:1px solid var(--border);border-radius:100px;padding:.7rem 1.8rem;font-family:var(--font-body);font-size:.88rem;color:var(--text2);cursor:none;transition:all .2s}
+.btn-secondary:hover{border-color:var(--teal);color:var(--teal)}
+.session-chart-wrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1rem}
+.session-chart-title{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.7rem}
+#session-chart{width:100%;height:80px;display:block}
 
-  .recheck-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-    align-items: center;
-    max-width: 900px;
-    width: 100%;
-    padding: 2rem;
-  }
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel);border:1px solid var(--border);border-radius:100px;padding:.65rem 1.4rem;font-size:.82rem;color:var(--text2);opacity:0;transition:all .35s;z-index:500;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.good{border-color:rgba(74,222,128,.3);color:var(--green)}
+.toast.warn{border-color:rgba(245,158,11,.3);color:var(--amber)}
+.toast.music{border-color:rgba(56,189,248,.3);color:var(--blue)}
 
-  .recheck-info h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 400;
-    line-height: 1.3;
-    margin-bottom: 1rem;
-  }
-  .recheck-info h2 em { font-style: italic; }
-  .recheck-info h2.relaxed-title em { color: var(--relax-accent); }
-  .recheck-info h2.stress-title em { color: var(--accent); }
+/* ── TRANSITION ── */
+#transition-overlay{position:fixed;inset:0;z-index:999;pointer-events:none;background:transparent;transition:background .5s ease}
+#transition-overlay.flash{background:rgba(8,11,18,.96)}
 
-  .motivation-card {
-    background: rgba(76,175,130,0.08);
-    border: 1px solid rgba(76,175,130,0.25);
-    border-radius: 1rem;
-    padding: 1.2rem 1.5rem;
-    margin-top: 1rem;
-    font-size: 0.95rem;
-    color: #a5d6bc;
-    line-height: 1.7;
-    display: none;
-  }
-  .motivation-card.show { display: block; }
+/* ── NOISE ── */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");background-size:180px;pointer-events:none;z-index:9999;opacity:.45}
 
-  .retry-btn {
-    display: none;
-    margin-top: 1.2rem;
-    background: var(--dark-surface);
-    border: 1px solid var(--dark-border);
-    border-radius: 100px;
-    padding: 0.7rem 1.6rem;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9rem;
-    color: var(--text-primary);
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .retry-btn:hover { border-color: var(--calm-accent); color: var(--calm-accent); }
-  .retry-btn.show { display: inline-block; }
-
-  #video2 {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transform: scaleX(-1);
-  }
-  #canvas2 {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: scaleX(-1);
-  }
-
-  /* ── NOISE OVERLAY ── */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    background-size: 200px;
-    pointer-events: none;
-    z-index: 9999;
-    opacity: 0.4;
-  }
-
-  @media (max-width: 640px) {
-    .detect-grid, .recheck-grid { grid-template-columns: 1fr; }
-    .detect-info, .recheck-info { text-align: center; }
-  }
+@media(max-width:768px){
+  .detect-layout,.breathe-layout,.recheck-layout{grid-template-columns:1fr;gap:1rem}
+  .breathe-right{display:none}
+  .detect-right{order:-1}
+  .video-frame{max-width:340px;margin:0 auto;width:100%}
+}
 </style>
 </head>
 <body>
 
-<!-- ══ PAGE 1: DETECT ══ -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="particle-canvas"></canvas>
+<div id="transition-overlay"></div>
+<div class="toast" id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">Stress<span>Reset</span> Pro</div>
+  <div class="topbar-right">
+    <div class="session-badge" id="session-badge">Session #1</div>
+    <div class="icon-btn" id="sound-btn" onclick="toggleMasterSound()" title="Music">♫</div>
+    <div class="icon-btn" id="settings-btn" onclick="toggleSettings()" title="Settings">⚙</div>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel">
+  <div class="settings-title">Settings</div>
+  <div class="setting-group">
+    <div class="setting-label">Breathing Mode</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" onclick="setBreatheMode('calm')" data-mode="calm">Calm<br><small>4s/4s</small></button>
+      <button class="mode-btn" onclick="setBreatheMode('box')" data-mode="box">Box<br><small>4s hold</small></button>
+      <button class="mode-btn" onclick="setBreatheMode('478')" data-mode="478">4-7-8<br><small>sleep</small></button>
+      <button class="mode-btn" onclick="setBreatheMode('power')" data-mode="power">Power<br><small>2s/2s</small></button>
+    </div>
+  </div>
+  <div class="setting-group">
+    <div class="setting-label">Options</div>
+    <div class="setting-row"><span class="setting-name">Master Sound</span><div class="toggle on" id="sound-toggle" onclick="toggleMasterSound()"></div></div>
+    <div class="setting-row"><span class="setting-name">Particles</span><div class="toggle on" id="particle-toggle" onclick="toggleParticles()"></div></div>
+    <div class="setting-row"><span class="setting-name">Haptic (mobile)</span><div class="toggle" id="haptic-toggle" onclick="toggleHaptic()"></div></div>
+  </div>
+  <div class="setting-group">
+    <div class="setting-label">Detection Threshold</div>
+    <input type="range" class="threshold-slider" id="threshold-slider" min="15" max="45" value="28" oninput="updateThreshold(this.value)">
+    <div class="setting-row" style="margin-top:.4rem">
+      <span class="setting-name" style="font-size:.75rem">Sensitivity</span>
+      <span class="setting-name" style="font-size:.75rem" id="threshold-label">Medium (28)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE 1 ══════════════════ -->
 <div id="page-detect" class="page active">
-  <div class="detect-grid">
-    <div class="detect-info">
-      <h1>Stress<br><em>Reset.</em></h1>
-      <p>We monitor proximity — the closer you lean in, the higher the tension signal. Stay back, breathe easy.</p>
-      <div class="status-pill" id="detect-status">
-        <span class="status-dot"></span>
-        <span id="detect-status-text">Starting camera…</span>
+  <div class="detect-layout">
+    <div class="detect-left">
+      <div class="tag-line">Biometric Monitoring</div>
+      <h1 class="big-title">Real-time<br>Stress<br><em>Detection.</em></h1>
+      <div class="metric-row">
+        <div class="metric-card" id="mc-sessions"><div class="mc-val" id="mc-session-val">1</div><div class="mc-label">Session</div></div>
+        <div class="metric-card" id="mc-stress"><div class="mc-val" id="mc-stress-val">—</div><div class="mc-label">Proximity</div></div>
+        <div class="metric-card" id="mc-time"><div class="mc-val" id="mc-time-val">0</div><div class="mc-label">Detections</div></div>
       </div>
-      <div class="stress-detected-msg" id="stress-msg">
-        <span>⚡</span> Stress detected. Redirecting…
+      <div class="waveform-wrap">
+        <div class="waveform-label">Proximity Signal</div>
+        <canvas id="waveform-canvas"></canvas>
       </div>
-      <div class="stress-bar-wrap" style="margin-top:1.2rem">
-        <div class="stress-bar" id="stress-bar"></div>
+      <div class="status-strip">
+        <div class="pulse-dot" id="pulse-dot"></div>
+        <div class="status-text" id="status-text">Initializing camera…</div>
       </div>
-      <div class="stress-bar-label">
-        <span>Proximity</span>
-        <span id="stress-bar-pct">0%</span>
+      <div class="cdown-wrap" id="cdown-wrap" style="display:none">
+        <div class="cdown-ring">
+          <svg viewBox="0 0 48 48"><circle class="track" cx="24" cy="24" r="20"/><circle class="fill" id="cdown-arc" cx="24" cy="24" r="20" stroke-dasharray="125.6" stroke-dashoffset="125.6"/></svg>
+          <div class="num" id="cdown-num">3</div>
+        </div>
+        <span>Stress detected — hold steady…</span>
+      </div>
+      <div class="history-wrap">
+        <div class="history-label">Session History</div>
+        <canvas id="history-canvas"></canvas>
       </div>
     </div>
-    <div class="video-wrapper">
-      <video id="video" autoplay muted playsinline></video>
-      <canvas id="canvas"></canvas>
+    <div class="detect-right">
+      <div class="video-frame">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="canvas"></canvas>
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="video-scanline"></div>
+        <div class="stress-alert" id="stress-alert">
+          <div class="stress-alert-inner">
+            <p>⚡ Stress Detected</p>
+            <span>Starting meditation music…</span>
+          </div>
+        </div>
+      </div>
+      <div class="prox-meter">
+        <div class="prox-head"><span>Proximity Meter</span><span id="prox-pct-text">0%</span></div>
+        <div class="prox-track"><div class="prox-fill" id="prox-fill"></div></div>
+        <div class="prox-segments" id="prox-segments"></div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ══ PAGE 2: BREATHE ══ -->
+<!-- ══════════════════ PAGE 2 ══════════════════ -->
 <div id="page-breathe" class="page">
-  <div class="breathe-content">
-    <div class="breathe-title">Take a moment for yourself</div>
-    <div class="circle-container">
-      <div class="breath-ring"></div>
-      <div class="breath-ring"></div>
-      <div class="breath-ring"></div>
-      <div class="breath-circle" id="breathCircle">
-        <span class="breath-icon">✦</span>
+  <div class="aurora">
+    <div class="aurora-layer a1"></div>
+    <div class="aurora-layer a2"></div>
+    <div class="aurora-layer a3"></div>
+  </div>
+  <div class="breathe-layout">
+
+    <!-- LEFT: Circle + arc + affirmation -->
+    <div class="breathe-left">
+      <div class="breath-mode-badge" id="breath-mode-badge">Calm Breathing</div>
+      <div class="breath-scene">
+        <div class="breath-rings"><span></span><span></span><span></span></div>
+        <div class="breath-core" id="breathCore">
+          <div class="breath-phase-label" id="breathPhaseLabel">Inhale…</div>
+          <div class="breath-count" id="breathCount">4</div>
+        </div>
+      </div>
+      <div class="progress-arc-wrap">
+        <svg viewBox="0 0 110 110" width="110" height="110">
+          <circle class="arc-track" cx="55" cy="55" r="48"/>
+          <circle class="arc-fill" id="arc-fill" cx="55" cy="55" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+        </svg>
+        <div class="arc-center">
+          <div class="arc-num" id="arc-num">60</div>
+          <div class="arc-lbl">sec left</div>
+        </div>
+      </div>
+      <div class="affirmation-card">
+        <div class="affirmation-text" id="affirmation-text">"You are exactly where you need to be."</div>
       </div>
     </div>
-    <div class="breath-label" id="breathLabel">Inhale…</div>
-    <div class="timer-track">
-      <div class="timer-fill" id="timerFill"></div>
+
+    <!-- RIGHT: Music Player + Nature + Binaural -->
+    <div class="breathe-right">
+
+      <!-- Music Player -->
+      <div class="music-player" id="music-player">
+        <div class="mp-header">
+          <div class="mp-now-playing">
+            <div class="mp-track-name" id="mp-track-name">Himalayan Morning</div>
+            <div class="mp-track-sub" id="mp-track-sub">Meditative Instrumental</div>
+          </div>
+          <div class="mp-vinyl" id="mp-vinyl"></div>
+        </div>
+
+        <!-- Visualizer -->
+        <div class="mp-visualizer" id="mp-visualizer">
+          <!-- bars injected by JS -->
+        </div>
+
+        <!-- Track List -->
+        <div class="mp-tracks" id="mp-tracks"></div>
+
+        <!-- Controls -->
+        <div class="mp-controls">
+          <button class="mp-btn" onclick="prevTrack()" title="Previous">⏮</button>
+          <button class="mp-btn primary" id="mp-play-btn" onclick="toggleMusicPlay()">▶</button>
+          <button class="mp-btn" onclick="nextTrack()" title="Next">⏭</button>
+          <div class="mp-vol-row" style="flex:1;margin-left:.4rem">
+            <span class="mp-vol-icon">🔈</span>
+            <input type="range" class="vol-slider" id="vol-slider" min="0" max="100" value="70" oninput="setMusicVolume(this.value)" style="flex:1">
+            <span class="mp-vol-icon">🔊</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nature Sounds -->
+      <div class="nature-sounds">
+        <div class="ns-title">Nature Sounds</div>
+        <div class="ns-grid">
+          <div class="ns-btn" id="ns-rain" onclick="toggleNature('rain')">
+            <span>🌧</span><p>Rain</p>
+          </div>
+          <div class="ns-btn" id="ns-ocean" onclick="toggleNature('ocean')">
+            <span>🌊</span><p>Ocean</p>
+          </div>
+          <div class="ns-btn" id="ns-forest" onclick="toggleNature('forest')">
+            <span>🌿</span><p>Forest</p>
+          </div>
+          <div class="ns-btn" id="ns-bowl" onclick="toggleNature('bowl')">
+            <span>🎵</span><p>Singing Bowl</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Binaural Beats -->
+      <div class="nature-sounds">
+        <div class="ns-title">Binaural Beats</div>
+        <div class="binaural-row">
+          <div class="binaural-chip" id="bb-delta" onclick="toggleBinaural('delta')">
+            <div class="binaural-chip-left"><span>δ</span><div><p>Delta</p><small>1–4 Hz · Deep sleep</small></div></div>
+            <div class="toggle" id="bb-delta-tog"></div>
+          </div>
+          <div class="binaural-chip" id="bb-theta" onclick="toggleBinaural('theta')">
+            <div class="binaural-chip-left"><span>θ</span><div><p>Theta</p><small>4–8 Hz · Meditation</small></div></div>
+            <div class="toggle" id="bb-theta-tog"></div>
+          </div>
+          <div class="binaural-chip" id="bb-alpha" onclick="toggleBinaural('alpha')">
+            <div class="binaural-chip-left"><span>α</span><div><p>Alpha</p><small>8–14 Hz · Calm focus</small></div></div>
+            <div class="toggle" id="bb-alpha-tog"></div>
+          </div>
+        </div>
+      </div>
+
     </div>
-    <div class="timer-text" id="timerText">30s remaining</div>
   </div>
 </div>
 
-<!-- ══ PAGE 3: RECHECK ══ -->
+<!-- ══════════════════ PAGE 3 ══════════════════ -->
 <div id="page-recheck" class="page">
-  <div class="recheck-grid">
-    <div class="recheck-info" id="recheck-info">
-      <h2 id="recheck-title"><em>Checking…</em></h2>
-      <div class="motivation-card" id="motivation-card">
-        🌿 Take small breaks. Step away. You are doing great — one breath at a time.
+  <div class="recheck-layout">
+    <div class="recheck-left">
+      <div class="tag-line">Post-Session Analysis</div>
+      <h2 class="result-title" id="result-title"><em>Analyzing…</em></h2>
+      <div class="score-compare" id="score-compare" style="display:none">
+        <div class="score-box before"><div class="sb-val" id="sb-before">—</div><div class="sb-lbl">Before</div></div>
+        <div class="score-box after"><div class="sb-val" id="sb-after">—</div><div class="sb-lbl">After</div></div>
       </div>
-      <button class="retry-btn" id="retry-btn" onclick="goToBreathing()">
-        Try breathing again →
-      </button>
+      <div class="affirmations-list" id="result-affirmations" style="display:none">
+        <div class="affirmation-item" id="ra1"></div>
+        <div class="affirmation-item" id="ra2"></div>
+        <div class="affirmation-item" id="ra3"></div>
+      </div>
+      <div class="session-chart-wrap" id="session-chart-wrap" style="display:none">
+        <div class="session-chart-title">Proximity — Before vs After</div>
+        <canvas id="session-chart"></canvas>
+      </div>
+      <div class="action-row" id="action-row" style="display:none">
+        <button class="btn-primary" onclick="goToBreathing()">Breathe Again</button>
+        <button class="btn-secondary" onclick="resetToDetect()">New Session</button>
+      </div>
     </div>
-    <div class="video-wrapper">
-      <video id="video2" autoplay muted playsinline></video>
-      <canvas id="canvas2"></canvas>
+    <div style="display:flex;flex-direction:column;gap:.8rem">
+      <div class="video-frame">
+        <video id="video2" autoplay muted playsinline></video>
+        <canvas id="canvas2"></canvas>
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="video-scanline"></div>
+      </div>
+      <div class="prox-meter">
+        <div class="prox-head"><span>Post-Session Proximity</span><span id="prox-pct-text2">—</span></div>
+        <div class="prox-track"><div class="prox-fill" id="prox-fill2"></div></div>
+      </div>
     </div>
   </div>
 </div>
@@ -456,273 +525,866 @@
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 
 <script>
-// ══════════════════════════════════════════
-// CONFIG
-// ══════════════════════════════════════════
-const STRESS_THRESHOLD = 0.28;   // face width as fraction of video width
-const STRESS_HOLD_MS  = 3000;    // must stay above threshold for this long
-const BREATHE_TOTAL   = 30;      // seconds
-const BREATH_PHASE    = 4;       // seconds per inhale/exhale
-
-// ══════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
 // STATE
-// ══════════════════════════════════════════
-let stressTimer = null;
-let stressStart = null;
-let currentFaceWidth = 0;
-let camera1 = null, camera2 = null;
-let breathInterval = null, timerInterval = null;
+// ═══════════════════════════════════════════════════════════════
+const S = {
+  threshold:0.28, stressHoldMs:3000, soundOn:true, particlesOn:true, hapticOn:false,
+  breathMode:'calm', sessionCount:1, detectionCount:0, beforeProx:0, afterProx:0,
+  sessionHistory:[], stressStart:null, recheckDone:false,
+  camera1:null, camera2:null, currentFW:0,
+  audioCtx:null, masterGain:null, musicVolume:0.7, masterOn:true,
+  // music state
+  currentTrack:0, musicPlaying:false, musicNodes:{},
+  // nature
+  natureOn:{rain:false,ocean:false,forest:false,bowl:false}, natureNodes:{},
+  // binaural
+  binauralOn:{delta:false,theta:false,alpha:false}, binauralNodes:{},
+  // phase timers
+  breathPhaseTimer:null, timerInterval:null, affTimer:null,
+  affirmationIdx:0,
+  waveformData:Array(80).fill(0),
+};
 
-// ══════════════════════════════════════════
-// PAGE NAVIGATION
-// ══════════════════════════════════════════
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+// ═══════════════════════════════════════════════════════════════
+// MUSIC TRACKS — fully synthesized with Web Audio API
+// ═══════════════════════════════════════════════════════════════
+const TRACKS = [
+  {
+    id:'himalayan',
+    name:'Himalayan Morning',
+    sub:'Tibetan Meditative · 432 Hz',
+    icon:'🏔',
+    color:'rgba(56,189,248,.15)',
+    // Pentatonic scale in A: A C D E G (432Hz based)
+    melody: [432,484.8,544.0,612.0,688.5, 432,544.0,432,388.8,432],
+    melodyRhythm:[1.5,1,1,1.5,1, 1.5,1,0.75,0.75,2],
+    padFreqs:[108,144,216,288],     // deep bass + harmonic pad
+    padType:'sine',
+    melodyType:'triangle',
+    tempo:0.8
+  },
+  {
+    id:'ocean-breeze',
+    name:'Ocean Breeze',
+    sub:'Coastal Ambient · Calm',
+    icon:'🌊',
+    color:'rgba(45,212,191,.12)',
+    melody:[264,297,352,396,440, 396,352,297,264,220],
+    melodyRhythm:[2,1.5,1.5,1,2, 1.5,1,1.5,2,2],
+    padFreqs:[66,88,132,176],
+    padType:'sine',
+    melodyType:'sine',
+    tempo:0.6
+  },
+  {
+    id:'forest-dawn',
+    name:'Forest at Dawn',
+    sub:'Nature Harmony · Grounding',
+    icon:'🌿',
+    color:'rgba(74,222,128,.1)',
+    melody:[196,220,261.6,293.7,329.6, 293.7,261.6,220,196,174.6],
+    melodyRhythm:[1,1.5,1,1.5,2, 1.5,1,1,2,1.5],
+    padFreqs:[49,65.4,98,130.8],
+    padType:'triangle',
+    melodyType:'sine',
+    tempo:0.7
+  },
+  {
+    id:'deep-cosmos',
+    name:'Deep Cosmos',
+    sub:'Space Meditation · 528 Hz',
+    icon:'✨',
+    color:'rgba(167,139,250,.12)',
+    melody:[528,594,660,704,792, 704,660,594,528,475.2],
+    melodyRhythm:[2,1.5,1,2,1.5, 1.5,1,2,1.5,2.5],
+    padFreqs:[66,88,132,176],
+    padType:'sine',
+    melodyType:'triangle',
+    tempo:0.5
+  },
+  {
+    id:'raindrop-zen',
+    name:'Raindrop Zen',
+    sub:'Japanese Koto Style · Peace',
+    icon:'💧',
+    color:'rgba(56,189,248,.1)',
+    melody:[329.6,370,415.3,466.2,523.3, 466.2,415.3,370,329.6,293.7],
+    melodyRhythm:[0.5,0.5,0.5,0.5,1, 0.5,0.5,0.5,1,1.5],
+    padFreqs:[82.4,110,164.8,220],
+    padType:'sine',
+    melodyType:'triangle',
+    tempo:1.1
+  },
+];
+
+const BREATH_MODES = {
+  calm:  {label:'Calm Breathing', phases:[{n:'Inhale…',d:4},{n:'Exhale…',d:4}], total:60},
+  box:   {label:'Box Breathing',  phases:[{n:'Inhale…',d:4},{n:'Hold.',d:4},{n:'Exhale…',d:4},{n:'Hold.',d:4}], total:80},
+  '478': {label:'4-7-8 Breathing',phases:[{n:'Inhale…',d:4},{n:'Hold.',d:7},{n:'Exhale…',d:8}], total:57},
+  power: {label:'Power Breath',   phases:[{n:'Inhale…',d:2},{n:'Exhale…',d:2}], total:40},
+};
+
+const AFFIRMATIONS=[
+  '"You are exactly where you need to be."','"Each breath is a fresh start."',
+  '"Tension melts with every exhale."','"You are stronger than your stress."',
+  '"This moment belongs to you."','"Peace flows through you like water."',
+  '"Your body knows how to heal."','"Stillness is your superpower."',
+  '"Let the music carry you home."','"With every note, release what no longer serves."',
+];
+
+// ═══════════════════════════════════════════════════════════════
+// CURSOR
+// ═══════════════════════════════════════════════════════════════
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+(function anim(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim)})();
+
+// ═══════════════════════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════════════════════
+const pC=document.getElementById('particle-canvas'),pCtx=pC.getContext('2d');
+let particles=[];
+function initP(){
+  pC.width=window.innerWidth;pC.height=window.innerHeight;
+  particles=Array.from({length:55},()=>({
+    x:Math.random()*pC.width,y:Math.random()*pC.height,
+    vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,
+    r:Math.random()*1.4+.4,a:Math.random()*.35+.08,
+    c:Math.random()>.5?'56,189,248':'45,212,191'
+  }));
+}
+function drawP(){
+  pCtx.clearRect(0,0,pC.width,pC.height);
+  if(S.particlesOn){
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>pC.width)p.vx*=-1;
+      if(p.y<0||p.y>pC.height)p.vy*=-1;
+      pCtx.beginPath();pCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      pCtx.fillStyle=`rgba(${p.c},${p.a})`;pCtx.fill();
+      particles.forEach(q=>{
+        const d=Math.hypot(p.x-q.x,p.y-q.y);
+        if(d<90){pCtx.beginPath();pCtx.moveTo(p.x,p.y);pCtx.lineTo(q.x,q.y);
+          pCtx.strokeStyle=`rgba(56,189,248,${.035*(1-d/90)})`;pCtx.lineWidth=.5;pCtx.stroke();}
+      });
+    });
+  }
+  requestAnimationFrame(drawP);
+}
+initP();drawP();
+window.addEventListener('resize',initP);
+
+// ═══════════════════════════════════════════════════════════════
+// AUDIO CONTEXT
+// ═══════════════════════════════════════════════════════════════
+function getAC(){
+  if(!S.audioCtx){
+    S.audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    S.masterGain=S.audioCtx.createGain();
+    S.masterGain.gain.value=S.masterOn?1:0;
+    S.masterGain.connect(S.audioCtx.destination);
+  }
+  if(S.audioCtx.state==='suspended')S.audioCtx.resume();
+  return S.audioCtx;
 }
 
-// ══════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+// MUSIC ENGINE — Synthesized Instrumental Tracks
+// ═══════════════════════════════════════════════════════════════
+
+function stopCurrentMusic(){
+  const n=S.musicNodes;
+  ['melody','pad1','pad2','pad3','pad4','reverb','lfoGain'].forEach(k=>{
+    if(n[k]){try{n[k].stop?n[k].stop():n[k].disconnect();}catch(e){}delete n[k];}
+  });
+  if(n.melodyInterval){clearInterval(n.melodyInterval);delete n.melodyInterval;}
+  S.musicPlaying=false;
+  document.getElementById('mp-play-btn').textContent='▶';
+  document.getElementById('mp-vinyl').classList.remove('spinning');
+}
+
+function playTrack(idx){
+  const ac=getAC();
+  const track=TRACKS[idx];
+  stopCurrentMusic();
+
+  const trackGain=ac.createGain();
+  trackGain.gain.value=S.musicVolume;
+  trackGain.connect(S.masterGain);
+  S.musicNodes.trackGain=trackGain;
+
+  // ── REVERB (convolution-like using delay network) ──
+  const convGain=ac.createGain();convGain.gain.value=0.35;convGain.connect(trackGain);
+  const delays=[0.03,0.07,0.13,0.19];
+  const reverbNodes=delays.map(d=>{
+    const delay=ac.createDelay(1);delay.delayTime.value=d;
+    const fb=ac.createGain();fb.gain.value=0.3;
+    delay.connect(fb);fb.connect(delay);
+    delay.connect(convGain);
+    return delay;
+  });
+  S.musicNodes.reverb=reverbNodes;
+
+  // ── PAD LAYERS ──
+  track.padFreqs.forEach((freq,i)=>{
+    const osc=ac.createOscillator();
+    const gain=ac.createGain();
+    const filter=ac.createBiquadFilter();
+    osc.type=track.padType;
+    osc.frequency.value=freq;
+    // subtle detuning for richness
+    osc.detune.value=(i%2===0?-3:3);
+    filter.type='lowpass';
+    filter.frequency.value=800+(i*200);
+    const vol=[0.08,0.06,0.04,0.03][i]||0.02;
+    gain.gain.value=vol;
+    // slow LFO on pads
+    const lfo=ac.createOscillator();
+    const lfoGain=ac.createGain();
+    lfo.frequency.value=0.05+(i*0.02);
+    lfoGain.gain.value=freq*0.01;
+    lfo.connect(lfoGain);lfoGain.connect(osc.frequency);
+    lfo.start();
+    osc.connect(filter);filter.connect(gain);gain.connect(trackGain);
+    // also feed reverb
+    gain.connect(reverbNodes[i%reverbNodes.length]);
+    osc.start();
+    S.musicNodes[`pad${i}`]=osc;S.musicNodes[`lfo${i}`]=lfo;
+  });
+
+  // ── MELODIC SEQUENCE ──
+  let noteIdx=0;
+  function playNextNote(){
+    if(!S.musicPlaying)return;
+    const ac2=getAC();
+    const freq=track.melody[noteIdx%track.melody.length];
+    const dur=track.melodyRhythm[noteIdx%track.melodyRhythm.length]/track.tempo;
+    const osc=ac2.createOscillator();
+    const gain=ac2.createGain();
+    const filter=ac2.createBiquadFilter();
+    osc.type=track.melodyType;
+    osc.frequency.value=freq;
+    filter.type='bandpass';filter.frequency.value=freq*2;filter.Q.value=2;
+    gain.gain.setValueAtTime(0,ac2.currentTime);
+    gain.gain.linearRampToValueAtTime(0.18,ac2.currentTime+0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001,ac2.currentTime+dur*0.9);
+    osc.connect(filter);filter.connect(gain);gain.connect(trackGain);
+    gain.connect(reverbNodes[0]);
+    osc.start(ac2.currentTime);
+    osc.stop(ac2.currentTime+dur);
+    noteIdx++;
+    S.musicNodes.melodyInterval=setTimeout(playNextNote,dur*1000);
+  }
+  playNextNote();
+
+  S.musicPlaying=true;
+  document.getElementById('mp-play-btn').textContent='⏸';
+  document.getElementById('mp-vinyl').classList.add('spinning');
+
+  // Update UI
+  document.getElementById('mp-track-name').textContent=track.name;
+  document.getElementById('mp-track-sub').textContent=track.sub;
+  document.querySelectorAll('.mp-track-item').forEach((el,i)=>el.classList.toggle('active',i===idx));
+  updateVisualizerTheme(track.color);
+}
+
+function toggleMusicPlay(){
+  if(S.musicPlaying){
+    stopCurrentMusic();
+    showToast('⏸ Paused','music');
+  } else {
+    playTrack(S.currentTrack);
+    showToast('♫ '+TRACKS[S.currentTrack].name,'music');
+  }
+}
+
+function nextTrack(){
+  S.currentTrack=(S.currentTrack+1)%TRACKS.length;
+  if(S.musicPlaying)playTrack(S.currentTrack);
+  else{
+    document.getElementById('mp-track-name').textContent=TRACKS[S.currentTrack].name;
+    document.getElementById('mp-track-sub').textContent=TRACKS[S.currentTrack].sub;
+    document.querySelectorAll('.mp-track-item').forEach((el,i)=>el.classList.toggle('active',i===S.currentTrack));
+  }
+  showToast('♫ '+TRACKS[S.currentTrack].name,'music');
+}
+
+function prevTrack(){
+  S.currentTrack=(S.currentTrack-1+TRACKS.length)%TRACKS.length;
+  if(S.musicPlaying)playTrack(S.currentTrack);
+  else{
+    document.getElementById('mp-track-name').textContent=TRACKS[S.currentTrack].name;
+    document.getElementById('mp-track-sub').textContent=TRACKS[S.currentTrack].sub;
+    document.querySelectorAll('.mp-track-item').forEach((el,i)=>el.classList.toggle('active',i===S.currentTrack));
+  }
+  showToast('♫ '+TRACKS[S.currentTrack].name,'music');
+}
+
+function setMusicVolume(val){
+  S.musicVolume=val/100;
+  if(S.musicNodes.trackGain)S.musicNodes.trackGain.gain.value=S.musicVolume;
+}
+
+function selectTrack(idx){
+  S.currentTrack=idx;
+  if(S.musicPlaying||true)playTrack(idx);
+}
+
+// ── Visualizer for music player ──
+function updateVisualizerTheme(color){
+  document.querySelectorAll('.mp-vis-bar').forEach(b=>b.style.background=color.replace(/[\d.]+\)$/,'0.5)'));
+}
+
+// Animate visualizer bars when music plays
+setInterval(()=>{
+  document.querySelectorAll('.mp-vis-bar').forEach(b=>{
+    if(S.musicPlaying&&S.masterOn){
+      const h=Math.random()*28+4;
+      b.style.height=h+'px';
+    } else {
+      b.style.height='3px';
+    }
+  });
+},110);
+
+// Build track list UI
+function buildTrackList(){
+  const cont=document.getElementById('mp-tracks');
+  TRACKS.forEach((t,i)=>{
+    const el=document.createElement('div');
+    el.className='mp-track-item'+(i===0?' active':'');
+    el.onclick=()=>selectTrack(i);
+    el.innerHTML=`
+      <div class="mp-track-icon" style="background:${t.color}">${t.icon}</div>
+      <div class="mp-track-info"><div class="tn">${t.name}</div><div class="ts">${t.sub}</div></div>
+    `;
+    cont.appendChild(el);
+  });
+  // Visualizer bars
+  const vis=document.getElementById('mp-visualizer');
+  for(let i=0;i<28;i++){const b=document.createElement('div');b.className='mp-vis-bar';b.style.height='3px';vis.appendChild(b);}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NATURE SOUNDS — fully synthesized
+// ═══════════════════════════════════════════════════════════════
+function makeRain(ac,dest){
+  // White noise buffer
+  const bufLen=ac.sampleRate*3;
+  const buf=ac.createBuffer(2,bufLen,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<bufLen;i++)d[i]=Math.random()*2-1;}
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  const filter=ac.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1200;filter.Q.value=0.5;
+  const gain=ac.createGain();gain.gain.value=0.15;
+  src.connect(filter);filter.connect(gain);gain.connect(dest);src.start();
+  return {src,gain};
+}
+
+function makeOcean(ac,dest){
+  // Low rumble + filtered noise for waves
+  const bufLen=ac.sampleRate*4;
+  const buf=ac.createBuffer(1,bufLen,ac.sampleRate);
+  const d=buf.getChannelData(0);for(let i=0;i<bufLen;i++)d[i]=Math.random()*2-1;
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  const filter=ac.createBiquadFilter();filter.type='lowpass';filter.frequency.value=400;
+  const lfo=ac.createOscillator();const lfoG=ac.createGain();
+  lfo.frequency.value=0.12;lfoG.gain.value=200;
+  lfo.connect(lfoG);lfoG.connect(filter.frequency);lfo.start();
+  const gain=ac.createGain();gain.gain.value=0.2;
+  src.connect(filter);filter.connect(gain);gain.connect(dest);src.start();
+  return {src,gain,lfo};
+}
+
+function makeForest(ac,dest){
+  // Birds: short sine bursts + background noise
+  const g=ac.createGain();g.gain.value=0.08;g.connect(dest);
+  let birdTimer;
+  function chirp(){
+    const o=ac.createOscillator();const og=ac.createGain();
+    o.frequency.value=1400+Math.random()*800;o.type='sine';
+    og.gain.setValueAtTime(0,ac.currentTime);
+    og.gain.linearRampToValueAtTime(0.3,ac.currentTime+0.03);
+    og.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.15);
+    o.connect(og);og.connect(g);o.start();o.stop(ac.currentTime+0.18);
+    birdTimer=setTimeout(chirp,800+Math.random()*3000);
+  }
+  chirp();
+  // background wind noise
+  const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+  const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=300;
+  const wg=ac.createGain();wg.gain.value=0.06;
+  src.connect(f);f.connect(wg);wg.connect(dest);src.start();
+  return {src,gain:g,timer:birdTimer,stop:()=>{clearTimeout(birdTimer);try{src.stop();}catch(e){}}};
+}
+
+function makeSingingBowl(ac,dest){
+  // Tibetan singing bowl — layered partials with slow decay
+  const g=ac.createGain();g.gain.value=0.12;g.connect(dest);
+  let bowlTimer;
+  const baseFreq=396; // healing frequency
+  function strike(){
+    const partials=[1,2.756,5.404,8.9]; // bowl overtone ratios
+    partials.forEach((ratio,i)=>{
+      const o=ac.createOscillator();const og=ac.createGain();
+      o.frequency.value=baseFreq*ratio;
+      o.type='sine';
+      const vol=0.25/(i+1);
+      og.gain.setValueAtTime(0,ac.currentTime);
+      og.gain.linearRampToValueAtTime(vol,ac.currentTime+0.01);
+      og.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+4-i*0.5);
+      o.connect(og);og.connect(g);o.start();o.stop(ac.currentTime+4);
+    });
+    bowlTimer=setTimeout(strike,6000+Math.random()*4000);
+  }
+  strike();
+  return {gain:g,timer:bowlTimer,stop:()=>{clearTimeout(bowlTimer);}};
+}
+
+function toggleNature(type){
+  const ac=getAC();
+  const btn=document.getElementById('ns-'+type);
+  if(S.natureOn[type]){
+    S.natureOn[type]=false;
+    btn.classList.remove('on');
+    const n=S.natureNodes[type];
+    if(n){
+      if(n.stop)n.stop();
+      if(n.src){try{n.src.stop();}catch(e){}}
+      if(n.lfo){try{n.lfo.stop();}catch(e){}}
+      if(n.timer)clearTimeout(n.timer);
+      if(n.gain){try{n.gain.disconnect();}catch(e){}}
+    }
+    delete S.natureNodes[type];
+    showToast('Nature sound off');
+  } else {
+    S.natureOn[type]=true;
+    btn.classList.add('on');
+    const ng=ac.createGain();ng.gain.value=0.8;ng.connect(S.masterGain);
+    let node;
+    if(type==='rain')node=makeRain(ac,ng);
+    else if(type==='ocean')node=makeOcean(ac,ng);
+    else if(type==='forest')node=makeForest(ac,ng);
+    else if(type==='bowl')node=makeSingingBowl(ac,ng);
+    S.natureNodes[type]={...node,masterGain:ng};
+    showToast('🌿 '+type[0].toUpperCase()+type.slice(1)+' sounds on','music');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BINAURAL BEATS
+// ═══════════════════════════════════════════════════════════════
+const BINAURAL_FREQS={delta:{base:100,beat:2,label:'Delta'},theta:{base:200,beat:6,label:'Theta'},alpha:{base:300,beat:10,label:'Alpha'}};
+
+function toggleBinaural(type){
+  const ac=getAC();
+  const tog=document.getElementById('bb-'+type+'-tog');
+  const chip=document.getElementById('bb-'+type);
+  if(S.binauralOn[type]){
+    S.binauralOn[type]=false;
+    tog.classList.remove('on');chip.classList.remove('on');
+    const n=S.binauralNodes[type];
+    if(n){try{n.l.stop();n.r.stop();}catch(e){}
+      try{n.lGain.disconnect();n.rGain.disconnect();n.merger.disconnect();}catch(e){}}
+    delete S.binauralNodes[type];
+    showToast('Binaural off');
+  } else {
+    // turn off others first
+    ['delta','theta','alpha'].forEach(t=>{if(t!==type&&S.binauralOn[t])toggleBinaural(t);});
+    S.binauralOn[type]=true;
+    tog.classList.add('on');chip.classList.add('on');
+    const cfg=BINAURAL_FREQS[type];
+    // Stereo: left ear gets base, right ear gets base+beat
+    const merger=ac.createChannelMerger(2);
+    merger.connect(S.masterGain);
+    const lGain=ac.createGain();lGain.gain.value=0.05;
+    const rGain=ac.createGain();rGain.gain.value=0.05;
+    lGain.connect(merger,0,0);rGain.connect(merger,0,1);
+    const l=ac.createOscillator();l.frequency.value=cfg.base;l.type='sine';l.connect(lGain);l.start();
+    const r=ac.createOscillator();r.frequency.value=cfg.base+cfg.beat;r.type='sine';r.connect(rGain);r.start();
+    S.binauralNodes[type]={l,r,lGain,rGain,merger};
+    showToast(`${cfg.label} binaural (${cfg.beat}Hz) — use headphones`,'music');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MASTER SOUND
+// ═══════════════════════════════════════════════════════════════
+function toggleMasterSound(){
+  S.masterOn=!S.masterOn;
+  if(S.masterGain)S.masterGain.gain.value=S.masterOn?1:0;
+  document.getElementById('sound-toggle').classList.toggle('on',S.masterOn);
+  const btn=document.getElementById('sound-btn');
+  btn.classList.toggle('active-sound',S.masterOn);
+  showToast(S.masterOn?'♫ Sound on':'Sound off',S.masterOn?'music':'');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BREATH-SYNC MUSIC: fade pads on inhale/exhale
+// ═══════════════════════════════════════════════════════════════
+function onBreathPhaseChange(phase){
+  const ac=getAC();
+  const t=ac.currentTime;
+  if(!S.musicNodes.trackGain)return;
+  // On inhale: swell pads, brighten melody
+  // On exhale: soften, darker
+  const targetVol=phase==='inhale'?S.musicVolume*1.15:phase==='exhale'?S.musicVolume*0.85:S.musicVolume;
+  S.musicNodes.trackGain.gain.cancelScheduledValues(t);
+  S.musicNodes.trackGain.gain.linearRampToValueAtTime(targetVol,t+0.8);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WAVEFORM
+// ═══════════════════════════════════════════════════════════════
+const wfC=document.getElementById('waveform-canvas'),wfCtx=wfC.getContext('2d');
+function drawWaveform(){
+  const w=wfC.offsetWidth*devicePixelRatio||300,h=wfC.offsetHeight*devicePixelRatio||50;
+  wfC.width=w;wfC.height=h;wfCtx.clearRect(0,0,w,h);
+  const data=S.waveformData;const step=w/data.length;
+  wfCtx.beginPath();
+  data.forEach((v,i)=>{const x=i*step,y=h-(v/100)*h*.8-h*.1;i===0?wfCtx.moveTo(x,y):wfCtx.lineTo(x,y);});
+  const g=wfCtx.createLinearGradient(0,0,w,0);
+  g.addColorStop(0,'rgba(56,189,248,.2)');g.addColorStop(.7,'rgba(56,189,248,.7)');g.addColorStop(1,'rgba(255,61,90,.8)');
+  wfCtx.strokeStyle=g;wfCtx.lineWidth=1.5*devicePixelRatio;wfCtx.stroke();
+}
+setInterval(()=>{
+  S.waveformData.push(Math.min(100,(S.currentFW||0)*300));
+  if(S.waveformData.length>80)S.waveformData.shift();
+  drawWaveform();
+},100);
+
+// ═══════════════════════════════════════════════════════════════
+// HISTORY + SESSION CHART
+// ═══════════════════════════════════════════════════════════════
+const hC=document.getElementById('history-canvas'),hCtx=hC.getContext('2d');
+function drawHistory(){
+  const w=hC.offsetWidth*devicePixelRatio||300,h=hC.offsetHeight*devicePixelRatio||40;
+  hC.width=w;hC.height=h;hCtx.clearRect(0,0,w,h);
+  const data=S.sessionHistory;
+  if(data.length<2){hCtx.font=`${10*devicePixelRatio}px Outfit`;hCtx.fillStyle='rgba(255,255,255,.12)';hCtx.fillText('No history yet',10*devicePixelRatio,h/2+4*devicePixelRatio);return;}
+  const xs=w/(data.length-1);
+  ['before','after'].forEach((key,ki)=>{
+    hCtx.beginPath();
+    data.forEach((d,i)=>{const x=i*xs,y=h-(d[key]||0)/100*h*.85;i===0?hCtx.moveTo(x,y):hCtx.lineTo(x,y);});
+    hCtx.strokeStyle=ki===0?'rgba(255,61,90,.5)':'rgba(74,222,128,.5)';hCtx.lineWidth=1.5*devicePixelRatio;hCtx.stroke();
+  });
+}
+function drawSessionChart(){
+  const sc=document.getElementById('session-chart'),sCtx=sc.getContext('2d');
+  const w=sc.offsetWidth*devicePixelRatio||300,h=sc.offsetHeight*devicePixelRatio||80;
+  sc.width=w;sc.height=h;sCtx.clearRect(0,0,w,h);
+  const data=S.sessionHistory;if(data.length<1)return;
+  const bw=8*devicePixelRatio;const xs=data.length===1?w/2:w/(data.length-1);
+  data.forEach((d,i)=>{
+    const x=i*xs;
+    const bh=(d.before||0)/100*h*.8;
+    sCtx.fillStyle='rgba(255,61,90,.35)';sCtx.fillRect(x-bw,h-bh,bw,bh);
+    const ah=(d.after||0)/100*h*.8;
+    sCtx.fillStyle='rgba(74,222,128,.35)';sCtx.fillRect(x+2,h-ah,bw,ah);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROXIMITY SEGMENTS
+// ═══════════════════════════════════════════════════════════════
+(()=>{const c=document.getElementById('prox-segments');for(let i=0;i<20;i++){const s=document.createElement('div');s.className='prox-seg';c.appendChild(s);}})();
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════
+function toggleSettings(){document.getElementById('settings-panel').classList.toggle('open');}
+function toggleParticles(){S.particlesOn=!S.particlesOn;document.getElementById('particle-toggle').classList.toggle('on',S.particlesOn);}
+function toggleHaptic(){S.hapticOn=!S.hapticOn;document.getElementById('haptic-toggle').classList.toggle('on',S.hapticOn);}
+function updateThreshold(v){S.threshold=v/100;document.getElementById('threshold-label').textContent=(v<22?'Low':v>36?'High':'Medium')+' ('+v+')';}
+function setBreatheMode(m){
+  S.breathMode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
+  document.getElementById('breath-mode-badge').textContent=BREATH_MODES[m].label;
+  showToast('Mode: '+BREATH_MODES[m].label);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+(type||'');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='toast',2500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE TRANSITIONS
+// ═══════════════════════════════════════════════════════════════
+function showPage(id){
+  const ov=document.getElementById('transition-overlay');
+  ov.classList.add('flash');
+  setTimeout(()=>{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    ov.classList.remove('flash');
+  },420);
+}
+
+// ═══════════════════════════════════════════════════════════════
 // PAGE 1 — DETECTION
-// ══════════════════════════════════════════
-const video   = document.getElementById('video');
-const canvas  = document.getElementById('canvas');
-const ctx     = canvas.getContext('2d');
+// ═══════════════════════════════════════════════════════════════
+const video=document.getElementById('video'),canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
 
-const statusPill = document.getElementById('detect-status');
-const statusText = document.getElementById('detect-status-text');
-const stressBar  = document.getElementById('stress-bar');
-const stressPct  = document.getElementById('stress-bar-pct');
-const stressMsg  = document.getElementById('stress-msg');
-
-function setStatus(text, cls = '') {
-  statusPill.className = 'status-pill ' + cls;
-  statusText.textContent = text;
+function setStatus(text,type=''){
+  document.getElementById('pulse-dot').className='pulse-dot '+(type||'');
+  document.getElementById('status-text').textContent=text;
 }
 
-const fd1 = new FaceDetection({ locateFile: f =>
-  `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/${f}` });
+function updateProx(fw){
+  const pct=Math.round(fw*100);
+  document.getElementById('prox-fill').style.width=Math.min(100,pct)+'%';
+  document.getElementById('prox-pct-text').textContent=pct+'%';
+  const mc=document.getElementById('mc-stress');
+  mc.querySelector('.mc-val').textContent=pct+'%';
+  mc.className='metric-card '+(fw>S.threshold?'red':fw>S.threshold*.7?'amber':'green');
+  const segs=document.querySelectorAll('#prox-segments .prox-seg');
+  const lit=Math.round(Math.min(1,fw/S.threshold)*20);
+  segs.forEach((s,i)=>{s.style.background=i<lit?`hsl(${Math.max(0,120-i*12)},80%,55%)`:'var(--border)';});
+}
 
-fd1.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
-
-fd1.onResults(results => {
-  canvas.width  = video.videoWidth  || 640;
-  canvas.height = video.videoHeight || 480;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  if (!results.detections || results.detections.length === 0) {
-    setStatus('Align your face with camera.', 'warning');
-    resetStressTimer();
-    updateBar(0);
-    return;
+const fd1=new FaceDetection({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/${f}`});
+fd1.setOptions({model:'short',minDetectionConfidence:.5});
+fd1.onResults(res=>{
+  canvas.width=video.videoWidth||640;canvas.height=video.videoHeight||480;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!res.detections||!res.detections.length){
+    setStatus('Align your face with camera.','amber');S.stressStart=null;S.currentFW=0;updateProx(0);
+    document.getElementById('cdown-wrap').style.display='none';return;
   }
-
-  const det = results.detections[0];
-  const box = det.boundingBox;
-  const fw  = box.width; // fraction of frame
-
-  currentFaceWidth = fw;
-  const pct = Math.min(1, fw / STRESS_THRESHOLD);
-  updateBar(pct);
-
-  // Draw bounding box
-  ctx.strokeStyle = fw > STRESS_THRESHOLD ? '#e84855' : '#4fc3f7';
-  ctx.lineWidth   = 2;
-  ctx.strokeRect(
-    box.xCenter * canvas.width - (box.width * canvas.width) / 2,
-    box.yCenter * canvas.height - (box.height * canvas.height) / 2,
-    box.width  * canvas.width,
-    box.height * canvas.height
-  );
-
-  if (fw > STRESS_THRESHOLD) {
-    setStatus('Elevated proximity…', 'active');
-    if (!stressStart) stressStart = Date.now();
-    const elapsed = Date.now() - stressStart;
-    if (elapsed >= STRESS_HOLD_MS) {
-      triggerStress();
-    }
+  const box=res.detections[0].boundingBox;const fw=box.width;S.currentFW=fw;updateProx(fw);
+  // bbox
+  const bx=(box.xCenter-fw/2)*canvas.width,by=(box.yCenter-box.height/2)*canvas.height;
+  const bw=fw*canvas.width,bh=box.height*canvas.height;
+  ctx.strokeStyle=fw>S.threshold?'rgba(255,61,90,.85)':'rgba(56,189,248,.65)';
+  ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);
+  // corner marks
+  const cs=14;
+  [[bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh]].forEach(([px,py],i)=>{
+    ctx.strokeStyle=fw>S.threshold?'#ff3d5a':'#38bdf8';ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(px+(i%2?-cs:cs),py);ctx.lineTo(px,py);ctx.lineTo(px,py+(i>1?-cs:cs));ctx.stroke();
+  });
+  if(res.detections[0].landmarks)res.detections[0].landmarks.forEach(lm=>{
+    ctx.beginPath();ctx.arc(lm.x*canvas.width,lm.y*canvas.height,2.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(56,189,248,.5)';ctx.fill();
+  });
+  if(fw>S.threshold){
+    setStatus('Elevated proximity detected…','red');
+    if(!S.stressStart)S.stressStart=Date.now();
+    const elapsed=Date.now()-S.stressStart;
+    const frac=elapsed/S.stressHoldMs;
+    document.getElementById('cdown-wrap').style.display='flex';
+    document.getElementById('cdown-arc').style.strokeDashoffset=125.6*(1-frac);
+    document.getElementById('cdown-num').textContent=Math.ceil((S.stressHoldMs-elapsed)/1000);
+    if(elapsed>=S.stressHoldMs)triggerStress();
   } else {
-    setStatus('Monitoring…', '');
-    resetStressTimer();
+    setStatus('Monitoring…','');S.stressStart=null;
+    document.getElementById('cdown-wrap').style.display='none';
   }
 });
 
-function updateBar(fraction) {
-  const p = Math.round(fraction * 100);
-  stressBar.style.width = p + '%';
-  stressPct.textContent = p + '%';
+function triggerStress(){
+  if(document.getElementById('stress-alert').classList.contains('show'))return;
+  S.detectionCount++;S.beforeProx=Math.round((S.currentFW||0)*100);
+  document.getElementById('mc-time-val').textContent=S.detectionCount;
+  document.getElementById('stress-alert').classList.add('show');
+  if(S.hapticOn&&navigator.vibrate)navigator.vibrate([200,100,200]);
+  if(S.camera1)S.camera1.stop();
+  S.sessionHistory.push({before:S.beforeProx,after:0});
+  drawHistory();
+  setTimeout(goToBreathing,1600);
 }
 
-function resetStressTimer() { stressStart = null; }
-
-function triggerStress() {
-  if (stressMsg.classList.contains('show')) return;
-  stressMsg.classList.add('show');
-  setStatus('Stress detected.', 'active');
-  if (camera1) camera1.stop();
-  setTimeout(goToBreathing, 1400);
-}
-
-function startCamera1() {
-  navigator.mediaDevices.getUserMedia({ video: true, audio: false })
-    .then(stream => {
-      video.srcObject = stream;
-      setStatus('Monitoring…');
-      camera1 = new Camera(video, {
-        onFrame: async () => { await fd1.send({ image: video }); },
-        width: 640, height: 480
-      });
-      camera1.start();
+function startCamera1(){
+  navigator.mediaDevices.getUserMedia({video:true,audio:false})
+    .then(stream=>{
+      video.srcObject=stream;
+      setStatus('Camera active — monitoring…');
+      S.camera1=new Camera(video,{onFrame:async()=>{await fd1.send({image:video})},width:640,height:480});
+      S.camera1.start();
     })
-    .catch(err => {
-      setStatus('Camera permission denied.', 'warning');
-      console.error(err);
-    });
+    .catch(()=>setStatus('Camera permission denied.','red'));
 }
 
-// ══════════════════════════════════════════
-// PAGE 2 — BREATHING
-// ══════════════════════════════════════════
-const breathCircle = document.getElementById('breathCircle');
-const breathLabel  = document.getElementById('breathLabel');
-const timerFill    = document.getElementById('timerFill');
-const timerText    = document.getElementById('timerText');
-
-function goToBreathing() {
+// ═══════════════════════════════════════════════════════════════
+// PAGE 2 — BREATHING + MUSIC
+// ═══════════════════════════════════════════════════════════════
+function goToBreathing(){
   showPage('page-breathe');
-  startBreathing();
-}
-
-function startBreathing() {
-  clearInterval(breathInterval);
-  clearInterval(timerInterval);
-
-  let elapsed = 0;
-  let phase   = 'inhale';
-
-  breathCircle.className = 'breath-circle inhale';
-  breathLabel.textContent = 'Inhale…';
-  timerFill.style.transform = 'scaleX(1)';
-  timerText.textContent = BREATHE_TOTAL + 's remaining';
-
-  // Phase toggle every BREATH_PHASE seconds
-  breathInterval = setInterval(() => {
-    phase = phase === 'inhale' ? 'exhale' : 'inhale';
-    breathCircle.className = 'breath-circle ' + phase;
-    breathLabel.style.opacity = '0';
-    setTimeout(() => {
-      breathLabel.textContent = phase === 'inhale' ? 'Inhale…' : 'Exhale…';
-      breathLabel.style.opacity = '1';
-    }, 250);
-  }, BREATH_PHASE * 1000);
-
-  // Countdown timer
-  timerInterval = setInterval(() => {
-    elapsed++;
-    const remaining = BREATHE_TOTAL - elapsed;
-    timerFill.style.transform = `scaleX(${remaining / BREATHE_TOTAL})`;
-    timerText.textContent = remaining + 's remaining';
-    if (elapsed >= BREATHE_TOTAL) {
-      clearInterval(breathInterval);
-      clearInterval(timerInterval);
-      breathCircle.className = 'breath-circle';
-      breathLabel.textContent = '✦';
-      setTimeout(goToRecheck, 800);
+  document.getElementById('page-breathe').classList.add('playing');
+  // Start music after short delay (user gesture already fired)
+  setTimeout(()=>{
+    getAC(); // ensure context
+    if(!S.musicPlaying){
+      playTrack(S.currentTrack);
+      showToast('♫ '+TRACKS[S.currentTrack].name,'music');
     }
-  }, 1000);
+    startBreathing();
+  },700);
 }
 
-// ══════════════════════════════════════════
+function startBreathing(){
+  clearInterval(S.timerInterval);
+  clearTimeout(S.breathPhaseTimer);
+  clearInterval(S.affTimer);
+  const mode=BREATH_MODES[S.breathMode];
+  const phases=mode.phases;
+  const total=mode.total;
+  let elapsed=0,phaseIdx=0;
+  document.getElementById('breath-mode-badge').textContent=mode.label;
+  document.getElementById('arc-num').textContent=total;
+  const arcFill=document.getElementById('arc-fill');
+  const arcTotal=301.6;
+
+  function runPhase(){
+    const phase=phases[phaseIdx];
+    const core=document.getElementById('breathCore');
+    const lbl=document.getElementById('breathPhaseLabel');
+    const cnt=document.getElementById('breathCount');
+    const isInhale=phase.n.includes('Inhale');
+    const isExhale=phase.n.includes('Exhale');
+    lbl.style.opacity='0';
+    setTimeout(()=>{
+      lbl.textContent=phase.n;lbl.style.opacity='1';
+      core.className='breath-core '+(isInhale?'inhale':isExhale?'exhale':'hold');
+      // sync music to breath
+      if(isInhale)onBreathPhaseChange('inhale');
+      else if(isExhale)onBreathPhaseChange('exhale');
+      else onBreathPhaseChange('hold');
+    },300);
+    let pSec=phase.d;cnt.textContent=pSec;
+    function tick(){
+      pSec--;cnt.textContent=Math.max(0,pSec);
+      if(pSec<=0){phaseIdx=(phaseIdx+1)%phases.length;if(elapsed<total)runPhase();}
+      else{S.breathPhaseTimer=setTimeout(tick,1000);}
+    }
+    S.breathPhaseTimer=setTimeout(tick,1000);
+  }
+  runPhase();
+
+  // Rotating affirmations
+  const affEl=document.getElementById('affirmation-text');
+  function rotateAff(){
+    affEl.style.opacity='0';
+    setTimeout(()=>{affEl.textContent=AFFIRMATIONS[S.affirmationIdx%AFFIRMATIONS.length];S.affirmationIdx++;affEl.style.opacity='1';},600);
+  }
+  rotateAff();
+  S.affTimer=setInterval(rotateAff,9000);
+
+  // Main countdown
+  S.timerInterval=setInterval(()=>{
+    elapsed++;
+    const remaining=total-elapsed;
+    arcFill.style.strokeDashoffset=arcTotal*(elapsed/total);
+    document.getElementById('arc-num').textContent=Math.max(0,remaining);
+    if(elapsed>=total){
+      clearInterval(S.timerInterval);clearInterval(S.affTimer);clearTimeout(S.breathPhaseTimer);
+      document.getElementById('breathCore').className='breath-core';
+      document.getElementById('breathPhaseLabel').textContent='✦';
+      document.getElementById('breathCount').textContent='';
+      // Fade out music gracefully
+      if(S.musicNodes.trackGain){
+        const ac=getAC();
+        S.musicNodes.trackGain.gain.linearRampToValueAtTime(0,ac.currentTime+2);
+        setTimeout(stopCurrentMusic,2100);
+      }
+      setTimeout(goToRecheck,1200);
+    }
+  },1000);
+}
+
+// ═══════════════════════════════════════════════════════════════
 // PAGE 3 — RECHECK
-// ══════════════════════════════════════════
-const video2  = document.getElementById('video2');
-const canvas2 = document.getElementById('canvas2');
-const ctx2    = canvas2.getContext('2d');
-
-const recheckTitle = document.getElementById('recheck-title');
-const motivCard    = document.getElementById('motivation-card');
-const retryBtn     = document.getElementById('retry-btn');
-const recheckPage  = document.getElementById('page-recheck');
-
-let recheckDone = false;
-
-const fd2 = new FaceDetection({ locateFile: f =>
-  `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/${f}` });
-
-fd2.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
-
-fd2.onResults(results => {
-  if (recheckDone) return;
-
-  canvas2.width  = video2.videoWidth  || 640;
-  canvas2.height = video2.videoHeight || 480;
-  ctx2.clearRect(0, 0, canvas2.width, canvas2.height);
-
-  if (!results.detections || results.detections.length === 0) {
-    recheckTitle.innerHTML = '<em>Align your face…</em>';
-    return;
-  }
-
-  const fw = results.detections[0].boundingBox.width;
-  const box = results.detections[0].boundingBox;
-
-  ctx2.strokeStyle = fw > STRESS_THRESHOLD ? '#e84855' : '#4caf82';
-  ctx2.lineWidth   = 2;
-  ctx2.strokeRect(
-    box.xCenter * canvas2.width - (box.width * canvas2.width) / 2,
-    box.yCenter * canvas2.height - (box.height * canvas2.height) / 2,
-    box.width  * canvas2.width,
-    box.height * canvas2.height
-  );
-
-  recheckDone = true;
-  if (camera2) camera2.stop();
-
-  if (fw < STRESS_THRESHOLD) {
-    // Relaxed
-    recheckPage.classList.add('relaxed');
-    recheckTitle.innerHTML = '<em class="relaxed-title">You look more<br>relaxed.</em>';
-    recheckTitle.querySelector('em').style.color = '#4caf82';
-    motivCard.classList.add('show');
-    retryBtn.classList.remove('show');
-  } else {
-    // Still stressed
-    recheckTitle.innerHTML = '<em>Let\'s try breathing<br>again.</em>';
-    recheckTitle.querySelector('em').style.color = '#e84855';
-    motivCard.classList.remove('show');
-    retryBtn.classList.add('show');
-    setTimeout(() => { retryBtn.classList.contains('show') && goToBreathing(); }, 2500);
-  }
+// ═══════════════════════════════════════════════════════════════
+const video2=document.getElementById('video2'),canvas2=document.getElementById('canvas2'),ctx2=canvas2.getContext('2d');
+const fd2=new FaceDetection({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/${f}`});
+fd2.setOptions({model:'short',minDetectionConfidence:.5});
+fd2.onResults(res=>{
+  if(S.recheckDone)return;
+  canvas2.width=video2.videoWidth||640;canvas2.height=video2.videoHeight||480;
+  ctx2.clearRect(0,0,canvas2.width,canvas2.height);
+  if(!res.detections||!res.detections.length){document.getElementById('result-title').innerHTML='<em>Align your face…</em>';return;}
+  const fw=res.detections[0].boundingBox.width;
+  const box=res.detections[0].boundingBox;
+  ctx2.strokeStyle=fw>S.threshold?'rgba(255,61,90,.8)':'rgba(74,222,128,.7)';
+  ctx2.lineWidth=2;
+  ctx2.strokeRect((box.xCenter-fw/2)*canvas2.width,(box.yCenter-box.height/2)*canvas2.height,fw*canvas2.width,box.height*canvas2.height);
+  S.recheckDone=true;if(S.camera2)S.camera2.stop();
+  S.afterProx=Math.round(fw*100);
+  if(S.sessionHistory.length>0)S.sessionHistory[S.sessionHistory.length-1].after=S.afterProx;
+  drawHistory();drawSessionChart();
+  showResults(fw<S.threshold);
 });
 
-function goToRecheck() {
-  recheckDone   = false;
-  stressStart   = null;
-  recheckPage.classList.remove('relaxed');
-  recheckTitle.innerHTML = '<em>Checking…</em>';
-  motivCard.classList.remove('show');
-  retryBtn.classList.remove('show');
+function goToRecheck(){
+  S.recheckDone=false;S.stressStart=null;
+  document.getElementById('page-breathe').classList.remove('playing');
   showPage('page-recheck');
-
-  navigator.mediaDevices.getUserMedia({ video: true, audio: false })
-    .then(stream => {
-      video2.srcObject = stream;
-      camera2 = new Camera(video2, {
-        onFrame: async () => { await fd2.send({ image: video2 }); },
-        width: 640, height: 480
-      });
-      camera2.start();
-    })
-    .catch(err => {
-      recheckTitle.innerHTML = '<em>Camera permission denied.</em>';
-      console.error(err);
-    });
+  document.getElementById('result-title').innerHTML='<em>Analyzing…</em>';
+  document.getElementById('result-title').className='result-title';
+  document.getElementById('score-compare').style.display='none';
+  document.getElementById('result-affirmations').style.display='none';
+  document.getElementById('session-chart-wrap').style.display='none';
+  document.getElementById('action-row').style.display='none';
+  setTimeout(()=>{
+    navigator.mediaDevices.getUserMedia({video:true,audio:false})
+      .then(stream=>{
+        video2.srcObject=stream;
+        S.camera2=new Camera(video2,{onFrame:async()=>{await fd2.send({image:video2})},width:640,height:480});
+        S.camera2.start();
+      })
+      .catch(()=>{document.getElementById('result-title').innerHTML='<em>Camera error.</em>';});
+  },500);
 }
 
-// ══════════════════════════════════════════
+function showResults(relaxed){
+  const t=document.getElementById('result-title');
+  const R_AFF=['Your nervous system has calmed.','Take small breaks — even 2 minutes resets you.','You showed up. That is what matters most.'];
+  const S_AFF=['Stress takes time to release — be gentle.','Another round will deepen the calm.','Each breath is progress. Keep going.'];
+  t.innerHTML=relaxed?'You look<br><em>more relaxed.</em>':'Let\'s try<br><em>breathing again.</em>';
+  t.className='result-title '+(relaxed?'relaxed':'stressed');
+  ['ra1','ra2','ra3'].forEach((id,i)=>document.getElementById(id).textContent=(relaxed?R_AFF:S_AFF)[i]);
+  document.getElementById('sb-before').textContent=S.beforeProx+'%';
+  document.getElementById('sb-after').textContent=S.afterProx+'%';
+  document.getElementById('prox-fill2').style.width=S.afterProx+'%';
+  document.getElementById('prox-pct-text2').textContent=S.afterProx+'%';
+  document.getElementById('score-compare').style.display='grid';
+  document.getElementById('result-affirmations').style.display='flex';
+  document.getElementById('session-chart-wrap').style.display='block';
+  document.getElementById('action-row').style.display='flex';
+  drawSessionChart();
+  showToast(relaxed?'✦ Great session!':'Try one more round…',relaxed?'good':'warn');
+  if(!relaxed)setTimeout(()=>{if(document.getElementById('page-recheck').classList.contains('active'))goToBreathing();},3500);
+}
+
+function resetToDetect(){
+  S.sessionCount++;S.stressStart=null;S.recheckDone=false;S.beforeProx=0;S.afterProx=0;
+  stopCurrentMusic();
+  document.getElementById('session-badge').textContent='Session #'+S.sessionCount;
+  document.getElementById('mc-session-val').textContent=S.sessionCount;
+  document.getElementById('stress-alert').classList.remove('show');
+  document.getElementById('cdown-wrap').style.display='none';
+  showPage('page-detect');
+  setTimeout(startCamera1,700);
+}
+
+// ═══════════════════════════════════════════════════════════════
 // INIT
-// ══════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════
+buildTrackList();
 startCamera1();
+drawHistory();
+
+// Mark sound btn active
+document.getElementById('sound-btn').classList.add('active-sound');
 </script>
 </body>
 </html>
