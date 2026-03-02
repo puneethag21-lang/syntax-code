@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StressReset MVP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --dark-bg: #0d0f14;
+    --dark-surface: #161a23;
+    --dark-border: #252b38;
+    --accent: #e84855;
+    --accent-glow: rgba(232, 72, 85, 0.4);
+    --text-primary: #e8eaf0;
+    --text-muted: #5a6278;
+    --calm-bg: #0a1628;
+    --calm-mid: #0f2040;
+    --calm-accent: #4fc3f7;
+    --calm-glow: rgba(79, 195, 247, 0.35);
+    --calm-text: #b3d9f0;
+    --relax-bg: #0d1a12;
+    --relax-accent: #4caf82;
+    --relax-glow: rgba(76, 175, 130, 0.35);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark-bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── PAGE SYSTEM ── */
+  .page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .page.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ══════════════════════════════
+     PAGE 1 – DETECTION
+  ══════════════════════════════ */
+  #page-detect {
+    background: var(--dark-bg);
+  }
+
+  .detect-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+    max-width: 900px;
+    width: 100%;
+    padding: 2rem;
+  }
+
+  .detect-info h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+  }
+  .detect-info h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .detect-info p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: 100px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+  }
+  .status-pill.active { color: var(--accent); border-color: var(--accent); }
+  .status-pill.warning { color: #f9a825; border-color: #f9a825; }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse-dot 1.5s infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .video-wrapper {
+    position: relative;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    box-shadow: 0 0 60px rgba(0,0,0,0.6);
+    aspect-ratio: 4/3;
+  }
+  #video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scaleX(-1);
+  }
+  #canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+  }
+
+  .stress-bar-wrap {
+    margin-top: 0.75rem;
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .stress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4fc3f7, #e84855);
+    border-radius: 100px;
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+  .stress-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+  }
+
+  .stress-detected-msg {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(232,72,85,0.1);
+    border: 1px solid rgba(232,72,85,0.4);
+    border-radius: 100px;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-top: 1rem;
+  }
+  .stress-detected-msg.show { display: inline-flex; }
+
+  /* ══════════════════════════════
+     PAGE 2 – BREATHING
+  ══════════════════════════════ */
+  #page-breathe {
+    background: radial-gradient(ellipse at center, var(--calm-mid) 0%, var(--calm-bg) 70%);
+  }
+  #page-breathe::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 20% 80%, rgba(79,195,247,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(79,195,247,0.04) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .breathe-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .breathe-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--calm-text);
+    opacity: 0.7;
+    letter-spacing: 0.05em;
+  }
+
+  .circle-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+  }
+  .breath-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid rgba(79,195,247,0.15);
+    animation: ring-expand 4s ease-in-out infinite;
+  }
+  .breath-ring:nth-child(2) { animation-delay: 1.3s; }
+  .breath-ring:nth-child(3) { animation-delay: 2.6s; }
+  @keyframes ring-expand {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.8); opacity: 0; }
+  }
+
+  .breath-circle {
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(79,195,247,0.35), rgba(79,195,247,0.08));
+    border: 1.5px solid rgba(79,195,247,0.4);
+    box-shadow: 0 0 40px var(--calm-glow), inset 0 0 30px rgba(79,195,247,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 4s ease;
+  }
+  .breath-circle.inhale {
+    transform: scale(1.25);
+    box-shadow: 0 0 80px var(--calm-glow), 0 0 20px var(--calm-glow), inset 0 0 40px rgba(79,195,247,0.15);
+  }
+  .breath-circle.exhale {
+    transform: scale(0.85);
+    box-shadow: 0 0 20px rgba(79,195,247,0.2), inset 0 0 15px rgba(79,195,247,0.05);
+  }
+
+  .breath-icon {
+    font-size: 1.8rem;
+    color: var(--calm-accent);
+    opacity: 0.9;
+  }
+
+  .breath-label {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-style: italic;
+    color: var(--calm-accent);
+    letter-spacing: 0.02em;
+    min-height: 2.5rem;
+    text-align: center;
+    text-shadow: 0 0 20px var(--calm-glow);
+    transition: opacity 0.5s ease;
+  }
+
+  .timer-track {
+    width: 200px;
+    height: 3px;
+    background: rgba(79,195,247,0.15);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--calm-accent), rgba(79,195,247,0.5));
+    border-radius: 100px;
+    width: 100%;
+    transform-origin: left;
+    transition: transform 1s linear;
+  }
+  .timer-text {
+    font-size: 0.8rem;
+    color: rgba(79,195,247,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ══════════════════════════════
+     PAGE 3 – RECHECK
+  ══════════════════════════════ */
+  #page-recheck {
+    background: var(--dark-bg);
+    transition: background 0.8s ease;
+  }
+  #page-recheck.relaxed {
+    background: var(--relax-bg);
+  }
+
+  .recheck-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: center;
+    max-width: 900px;
+    width: 100%;
+    padding: 2rem;
+  }
+
+  .recheck-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 400;
+    line-height: 1.3;
+    margin-bottom: 1rem;
+  }
+  .recheck-info h2 em { font-style: italic; }
+  .recheck-info h2.relaxed-title em { color: var(--relax-accent); }
+  .recheck-info h2.stress-title em { color: var(--accent); }
+
+  .motivation-card {
+    background: rgba(76,175,130,0.08);
+    border: 1px solid rgba(76,175,130,0.25);
+    border-radius: 1rem;
+    padding: 1.2rem 1.5rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: #a5d6bc;
+    line-height: 1.7;
+    display: none;
+  }
+  .motivation-card.show { display: block; }
+
+  .retry-btn {
+    display: none;
+    margin-top: 1.2rem;
+    background: var(--dark-surface);
+    border: 1px solid var(--dark-border);
+    border-radius: 100px;
+    padding: 0.7rem 1.6rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .retry-btn:hover { border-color: var(--calm-accent); color: var(--calm-accent); }
+  .retry-btn.show { display: inline-block; }
+
+  #video2 {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scaleX(-1);
+  }
+  #canvas2 {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  @media (max-width: 640px) {
+    .detect-grid, .recheck-grid { grid-template-columns: 1fr; }
+    .detect-info, .recheck-info { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ PAGE 1: DETECT ══ -->
+<div id="page-detect" class="page active">
+  <div class="detect-grid">
+    <div class="detect-info">
+      <h1>Stress<br><em>Reset.</em></h1>
+      <p>We monitor proximity — the closer you lean in, the higher the tension signal. Stay back, breathe easy.</p>
+      <div class="status-pill" id="detect-status">
+        <span class="status-dot"></span>
+        <span id="detect-status-text">Starting camera…</span>
+      </div>
+      <div class="stress-detected-msg" id="stress-msg">
+        <span>⚡</span> Stress detected. Redirecting…
+      </div>
+      <div class="stress-bar-wrap" style="margin-top:1.2rem">
+        <div class="stress-bar" id="stress-bar"></div>
+      </div>
+      <div class="stress-bar-label">
+        <span>Proximity</span>
+        <span id="stress-bar-pct">0%</span>
+      </div>
+    </div>
+    <div class="video-wrapper">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="canvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 2: BREATHE ══ -->
+<div id="page-breathe" class="page">
+  <div class="breathe-content">
+    <div class="breathe-title">Take a moment for yourself</div>
+    <div class="circle-container">
+      <div class="breath-ring"></div>
+      <div class="breath-ring"></div>
+      <div class="breath-ring"></div>
+      <div class="breath-circle" id="breathCircle">
+        <span class="breath-icon">✦</span>
+      </div>
+    </div>
+    <div class="breath-label" id="breathLabel">Inhale…</div>
+    <div class="timer-track">
+      <div class="timer-fill" id="timerFill"></div>
+    </div>
+    <div class="timer-text" id="timerText">30s remaining</div>
+  </div>
+</div>
+
+<!-- ══ PAGE 3: RECHECK ══ -->
+<div id="page-recheck" class="page">
+  <div class="recheck-grid">
+    <div class="recheck-info" id="recheck-info">
+      <h2 id="recheck-title"><em>Checking…</em></h2>
+      <div class="motivation-card" id="motivation-card">
+        🌿 Take small breaks. Step away. You are doing great — one breath at a time.
+      </div>
+      <button class="retry-btn" id="retry-btn" onclick="goToBreathing()">
+        Try breathing again →
+      </button>
+    </div>
+    <div class="video-wrapper">
+      <video id="video2" autoplay muted playsinline></video>
+      <canvas id="canvas2"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- MediaPipe -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/face_detection.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════
+const STRESS_THRESHOLD = 0.28;   // face width as fraction of video width
+const STRESS_HOLD_MS  = 3000;    // must stay above threshold for this long
+const BREATHE_TOTAL   = 30;      // seconds
+const BREATH_PHASE    = 4;       // seconds per inhale/exhale
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let stressTimer = null;
+let stressStart = null;
+let currentFaceWidth = 0;
+let camera1 = null, camera2 = null;
+let breathInterval = null, timerInterval = null;
+
+// ══════════════════════════════════════════
+// PAGE NAVIGATION
+// ══════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// PAGE 1 — DETECTION
+// ══════════════════════════════════════════
+const video   = document.getElementById('video');
+const canvas  = document.getElementById('canvas');
+const ctx     = canvas.getContext('2d');
+
+const statusPill = document.getElementById('detect-status');
+const statusText = document.getElementById('detect-status-text');
+const stressBar  = document.getElementById('stress-bar');
+const stressPct  = document.getElementById('stress-bar-pct');
+const stressMsg  = document.getElementById('stress-msg');
+
+function setStatus(text, cls = '') {
+  statusPill.className = 'status-pill ' + cls;
+  statusText.textContent = text;
+}
+
+const fd1 = new FaceDetection({ locateFile: f =>
+  `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/${f}` });
+
+fd1.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
+
+fd1.onResults(results => {
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!results.detections || results.detections.length === 0) {
+    setStatus('Align your face with camera.', 'warning');
+    resetStressTimer();
+    updateBar(0);
+    return;
+  }
+
+  const det = results.detections[0];
+  const box = det.boundingBox;
+  const fw  = box.width; // fraction of frame
+
+  currentFaceWidth = fw;
+  const pct = Math.min(1, fw / STRESS_THRESHOLD);
+  updateBar(pct);
+
+  // Draw bounding box
+  ctx.strokeStyle = fw > STRESS_THRESHOLD ? '#e84855' : '#4fc3f7';
+  ctx.lineWidth   = 2;
+  ctx.strokeRect(
+    box.xCenter * canvas.width - (box.width * canvas.width) / 2,
+    box.yCenter * canvas.height - (box.height * canvas.height) / 2,
+    box.width  * canvas.width,
+    box.height * canvas.height
+  );
+
+  if (fw > STRESS_THRESHOLD) {
+    setStatus('Elevated proximity…', 'active');
+    if (!stressStart) stressStart = Date.now();
+    const elapsed = Date.now() - stressStart;
+    if (elapsed >= STRESS_HOLD_MS) {
+      triggerStress();
+    }
+  } else {
+    setStatus('Monitoring…', '');
+    resetStressTimer();
+  }
+});
+
+function updateBar(fraction) {
+  const p = Math.round(fraction * 100);
+  stressBar.style.width = p + '%';
+  stressPct.textContent = p + '%';
+}
+
+function resetStressTimer() { stressStart = null; }
+
+function triggerStress() {
+  if (stressMsg.classList.contains('show')) return;
+  stressMsg.classList.add('show');
+  setStatus('Stress detected.', 'active');
+  if (camera1) camera1.stop();
+  setTimeout(goToBreathing, 1400);
+}
+
+function startCamera1() {
+  navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+    .then(stream => {
+      video.srcObject = stream;
+      setStatus('Monitoring…');
+      camera1 = new Camera(video, {
+        onFrame: async () => { await fd1.send({ image: video }); },
+        width: 640, height: 480
+      });
+      camera1.start();
+    })
+    .catch(err => {
+      setStatus('Camera permission denied.', 'warning');
+      console.error(err);
+    });
+}
+
+// ══════════════════════════════════════════
+// PAGE 2 — BREATHING
+// ══════════════════════════════════════════
+const breathCircle = document.getElementById('breathCircle');
+const breathLabel  = document.getElementById('breathLabel');
+const timerFill    = document.getElementById('timerFill');
+const timerText    = document.getElementById('timerText');
+
+function goToBreathing() {
+  showPage('page-breathe');
+  startBreathing();
+}
+
+function startBreathing() {
+  clearInterval(breathInterval);
+  clearInterval(timerInterval);
+
+  let elapsed = 0;
+  let phase   = 'inhale';
+
+  breathCircle.className = 'breath-circle inhale';
+  breathLabel.textContent = 'Inhale…';
+  timerFill.style.transform = 'scaleX(1)';
+  timerText.textContent = BREATHE_TOTAL + 's remaining';
+
+  // Phase toggle every BREATH_PHASE seconds
+  breathInterval = setInterval(() => {
+    phase = phase === 'inhale' ? 'exhale' : 'inhale';
+    breathCircle.className = 'breath-circle ' + phase;
+    breathLabel.style.opacity = '0';
+    setTimeout(() => {
+      breathLabel.textContent = phase === 'inhale' ? 'Inhale…' : 'Exhale…';
+      breathLabel.style.opacity = '1';
+    }, 250);
+  }, BREATH_PHASE * 1000);
+
+  // Countdown timer
+  timerInterval = setInterval(() => {
+    elapsed++;
+    const remaining = BREATHE_TOTAL - elapsed;
+    timerFill.style.transform = `scaleX(${remaining / BREATHE_TOTAL})`;
+    timerText.textContent = remaining + 's remaining';
+    if (elapsed >= BREATHE_TOTAL) {
+      clearInterval(breathInterval);
+      clearInterval(timerInterval);
+      breathCircle.className = 'breath-circle';
+      breathLabel.textContent = '✦';
+      setTimeout(goToRecheck, 800);
+    }
+  }, 1000);
+}
+
+// ══════════════════════════════════════════
+// PAGE 3 — RECHECK
+// ══════════════════════════════════════════
+const video2  = document.getElementById('video2');
+const canvas2 = document.getElementById('canvas2');
+const ctx2    = canvas2.getContext('2d');
+
+const recheckTitle = document.getElementById('recheck-title');
+const motivCard    = document.getElementById('motivation-card');
+const retryBtn     = document.getElementById('retry-btn');
+const recheckPage  = document.getElementById('page-recheck');
+
+let recheckDone = false;
+
+const fd2 = new FaceDetection({ locateFile: f =>
+  `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/${f}` });
+
+fd2.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
+
+fd2.onResults(results => {
+  if (recheckDone) return;
+
+  canvas2.width  = video2.videoWidth  || 640;
+  canvas2.height = video2.videoHeight || 480;
+  ctx2.clearRect(0, 0, canvas2.width, canvas2.height);
+
+  if (!results.detections || results.detections.length === 0) {
+    recheckTitle.innerHTML = '<em>Align your face…</em>';
+    return;
+  }
+
+  const fw = results.detections[0].boundingBox.width;
+  const box = results.detections[0].boundingBox;
+
+  ctx2.strokeStyle = fw > STRESS_THRESHOLD ? '#e84855' : '#4caf82';
+  ctx2.lineWidth   = 2;
+  ctx2.strokeRect(
+    box.xCenter * canvas2.width - (box.width * canvas2.width) / 2,
+    box.yCenter * canvas2.height - (box.height * canvas2.height) / 2,
+    box.width  * canvas2.width,
+    box.height * canvas2.height
+  );
+
+  recheckDone = true;
+  if (camera2) camera2.stop();
+
+  if (fw < STRESS_THRESHOLD) {
+    // Relaxed
+    recheckPage.classList.add('relaxed');
+    recheckTitle.innerHTML = '<em class="relaxed-title">You look more<br>relaxed.</em>';
+    recheckTitle.querySelector('em').style.color = '#4caf82';
+    motivCard.classList.add('show');
+    retryBtn.classList.remove('show');
+  } else {
+    // Still stressed
+    recheckTitle.innerHTML = '<em>Let\'s try breathing<br>again.</em>';
+    recheckTitle.querySelector('em').style.color = '#e84855';
+    motivCard.classList.remove('show');
+    retryBtn.classList.add('show');
+    setTimeout(() => { retryBtn.classList.contains('show') && goToBreathing(); }, 2500);
+  }
+});
+
+function goToRecheck() {
+  recheckDone   = false;
+  stressStart   = null;
+  recheckPage.classList.remove('relaxed');
+  recheckTitle.innerHTML = '<em>Checking…</em>';
+  motivCard.classList.remove('show');
+  retryBtn.classList.remove('show');
+  showPage('page-recheck');
+
+  navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+    .then(stream => {
+      video2.srcObject = stream;
+      camera2 = new Camera(video2, {
+        onFrame: async () => { await fd2.send({ image: video2 }); },
+        width: 640, height: 480
+      });
+      camera2.start();
+    })
+    .catch(err => {
+      recheckTitle.innerHTML = '<em>Camera permission denied.</em>';
+      console.error(err);
+    });
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+startCamera1();
+</script>
+</body>
+</html>
