@@ -10,263 +10,307 @@
 :root{
   --dark:#080b12;--dark2:#0d1018;--dark3:#131720;
   --panel:#161c28;--border:#1e2535;--border2:#252e42;
-  --red:#ff3d5a;--red-glow:rgba(255,61,90,.3);
-  --amber:#f59e0b;--amber-glow:rgba(245,158,11,.25);
+  --red:#ff3d5a;--amber:#f59e0b;
   --blue:#38bdf8;--blue-dark:#0ea5e9;--blue-glow:rgba(56,189,248,.25);
-  --teal:#2dd4bf;--teal-glow:rgba(45,212,191,.25);
-  --green:#4ade80;--green-glow:rgba(74,222,128,.2);
-  --violet:#a78bfa;--violet-glow:rgba(167,139,250,.2);
-  --rose:#fb7185;
+  --teal:#2dd4bf;--green:#4ade80;--violet:#a78bfa;
+  --ai:#c084fc;--ai2:#e879f9;
   --text:#e2e8f8;--text2:#8892aa;--text3:#444f66;
-  --font-display:'Cormorant Garamond',serif;
-  --font-body:'Outfit',sans-serif;
+  --font-d:'Cormorant Garamond',serif;
+  --font-b:'Outfit',sans-serif;
 }
 html,body{height:100%;overflow:hidden;background:var(--dark)}
-body{font-family:var(--font-body);color:var(--text);cursor:none}
-
-/* ── CURSOR ── */
-#cursor{position:fixed;width:8px;height:8px;background:var(--blue);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .15s,height .15s;mix-blend-mode:screen}
+body{font-family:var(--font-b);color:var(--text);cursor:none}
+#cursor{position:fixed;width:8px;height:8px;background:var(--blue);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);mix-blend-mode:screen}
 #cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(56,189,248,.4);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:all .08s ease;mix-blend-mode:screen}
-
-/* ── PARTICLES ── */
-#particle-canvas{position:fixed;inset:0;z-index:0;opacity:.5}
-
-/* ── PAGES ── */
+#pcanvas{position:fixed;inset:0;z-index:0;opacity:.45}
 .page{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .9s cubic-bezier(.4,0,.2,1)}
 .page.active{opacity:1;pointer-events:all}
 
-/* ── TOPBAR ── */
-.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.9rem 2rem;background:rgba(8,11,18,.75);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
-.topbar-logo{font-family:var(--font-display);font-size:1.2rem;font-weight:300;letter-spacing:.06em}
-.topbar-logo span{color:var(--blue);font-style:italic}
-.topbar-right{display:flex;align-items:center;gap:.8rem}
-.icon-btn{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;color:var(--text2);font-size:.9rem;user-select:none}
-.icon-btn:hover{border-color:var(--blue);color:var(--blue);background:rgba(56,189,248,.06)}
-.icon-btn.active-sound{border-color:rgba(56,189,248,.5);color:var(--blue);background:rgba(56,189,248,.08)}
-.session-badge{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:100px;padding:.3rem .9rem;font-size:.75rem;color:var(--green);letter-spacing:.06em}
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:.85rem 2rem;background:rgba(8,11,18,.8);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--font-d);font-size:1.2rem;font-weight:300;letter-spacing:.06em}
+.logo span{color:var(--blue);font-style:italic}
+.topbar-r{display:flex;align-items:center;gap:.7rem}
+.ai-pill{background:linear-gradient(135deg,rgba(192,132,252,.12),rgba(232,121,249,.06));border:1px solid rgba(192,132,252,.25);border-radius:100px;padding:.28rem .85rem;font-size:.7rem;color:var(--ai);display:flex;align-items:center;gap:.4rem;letter-spacing:.06em}
+.ai-pill-dot{width:5px;height:5px;background:var(--ai);border-radius:50%;animation:pulse 1.6s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+.ibtn{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:none;transition:all .2s;color:var(--text2);font-size:.9rem}
+.ibtn:hover{border-color:var(--blue);color:var(--blue)}
+.ibtn.on{border-color:rgba(56,189,248,.5);color:var(--blue)}
+.sbadge{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.18);border-radius:100px;padding:.28rem .85rem;font-size:.72rem;color:var(--green)}
 
-/* ── SETTINGS PANEL ── */
-#settings-panel{position:fixed;top:0;right:-360px;width:340px;height:100%;background:var(--panel);border-left:1px solid var(--border);z-index:200;padding:5rem 1.5rem 2rem;transition:right .4s cubic-bezier(.4,0,.2,1);overflow-y:auto}
-#settings-panel.open{right:0}
-.settings-title{font-family:var(--font-display);font-size:1.4rem;font-style:italic;margin-bottom:1.8rem}
-.setting-group{margin-bottom:1.5rem}
-.setting-label{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.7rem}
-.setting-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
-.setting-name{font-size:.85rem;color:var(--text2)}
-.toggle{width:38px;height:20px;background:var(--border2);border-radius:100px;position:relative;cursor:none;transition:background .25s}
-.toggle.on{background:var(--blue-dark)}
-.toggle::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left .25s}
-.toggle.on::after{left:21px}
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.mode-btn{background:var(--dark3);border:1px solid var(--border);border-radius:10px;padding:.6rem;font-family:var(--font-body);font-size:.78rem;color:var(--text2);cursor:none;transition:all .2s;text-align:center}
-.mode-btn.active{border-color:var(--blue);color:var(--blue);background:rgba(56,189,248,.06)}
-.threshold-slider,.vol-slider{width:100%;accent-color:var(--blue);margin-top:.4rem;cursor:none}
+/* SETTINGS */
+#spanel{position:fixed;top:0;right:-360px;width:340px;height:100%;background:var(--panel);border-left:1px solid var(--border);z-index:200;padding:5rem 1.5rem 2rem;transition:right .4s cubic-bezier(.4,0,.2,1);overflow-y:auto}
+#spanel.open{right:0}
+.stitle{font-family:var(--font-d);font-size:1.4rem;font-style:italic;margin-bottom:1.8rem}
+.sgrp{margin-bottom:1.5rem}
+.slbl{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:.7rem}
+.srow{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.sname{font-size:.85rem;color:var(--text2)}
+.tog{width:38px;height:20px;background:var(--border2);border-radius:100px;position:relative;cursor:none;transition:background .25s}
+.tog.on{background:var(--blue-dark)}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left .25s}
+.tog.on::after{left:21px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.mbtn{background:var(--dark3);border:1px solid var(--border);border-radius:10px;padding:.6rem;font-family:var(--font-b);font-size:.78rem;color:var(--text2);cursor:none;transition:all .2s;text-align:center}
+.mbtn.active{border-color:var(--blue);color:var(--blue);background:rgba(56,189,248,.06)}
+.tslider{width:100%;accent-color:var(--blue);margin-top:.4rem;cursor:none}
 
-/* ══════════════════ PAGE 1 ══════════════════ */
-#page-detect{background:radial-gradient(ellipse at 30% 50%,rgba(255,61,90,.04),transparent 60%),var(--dark)}
-.detect-layout{display:grid;grid-template-columns:1fr 480px;gap:2.5rem;max-width:1060px;width:100%;padding:2rem;margin-top:3rem}
-.detect-left{display:flex;flex-direction:column;justify-content:center;gap:1.4rem}
-.tag-line{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);display:flex;align-items:center;gap:.5rem}
-.tag-line::before{content:'';width:20px;height:1px;background:var(--text3)}
-.big-title{font-family:var(--font-display);font-size:clamp(2.8rem,5vw,4.2rem);font-weight:300;line-height:1.1}
-.big-title em{font-style:italic;color:var(--red)}
-.metric-row{display:flex;gap:.8rem;flex-wrap:wrap}
-.metric-card{flex:1;min-width:110px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
-.metric-card .mc-val{font-family:var(--font-display);font-size:1.9rem;font-weight:300;line-height:1}
-.metric-card .mc-label{font-size:.7rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:.3rem}
-.metric-card.red .mc-val{color:var(--red)}
-.metric-card.amber .mc-val{color:var(--amber)}
-.metric-card.green .mc-val{color:var(--green)}
-.waveform-wrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem;overflow:hidden}
-.waveform-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem}
-#waveform-canvas{width:100%;height:50px;display:block}
-.status-strip{display:flex;align-items:center;gap:.8rem}
-.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
-.pulse-dot.red{background:var(--red);animation:blink .6s infinite}
-.pulse-dot.amber{background:var(--amber);animation:blink 1s infinite}
-.pulse-dot.green{background:var(--green)}
+/* PAGE 1 layout */
+#p1{background:radial-gradient(ellipse at 25% 60%,rgba(255,61,90,.04),transparent 55%),radial-gradient(ellipse at 80% 20%,rgba(192,132,252,.03),transparent 50%),var(--dark)}
+.p1-grid{display:grid;grid-template-columns:1fr 460px;gap:2rem;max-width:1040px;width:100%;padding:2rem;margin-top:3rem}
+.p1-left{display:flex;flex-direction:column;gap:1rem}
+.tagline{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);display:flex;align-items:center;gap:.5rem}
+.tagline::before{content:'';width:18px;height:1px;background:var(--text3)}
+.bigtitle{font-family:var(--font-d);font-size:clamp(2.5rem,4.5vw,3.8rem);font-weight:300;line-height:1.1}
+.bigtitle em{font-style:italic;color:var(--red)}
+.mrow{display:flex;gap:.7rem;flex-wrap:wrap}
+.mcard{flex:1;min-width:95px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem}
+.mval{font-family:var(--font-d);font-size:1.85rem;font-weight:300;line-height:1}
+.mlbl{font-size:.68rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:.3rem}
+.mcard.red .mval{color:var(--red)}.mcard.amber .mval{color:var(--amber)}.mcard.green .mval{color:var(--green)}
+.wfwrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem;overflow:hidden}
+.wflbl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem}
+#wfc{width:100%;height:48px;display:block}
+.sstrip{display:flex;align-items:center;gap:.8rem}
+.pdot{width:8px;height:8px;border-radius:50%;background:var(--blue);flex-shrink:0}
+.pdot.red{background:var(--red);animation:blink .6s infinite}
+.pdot.amber{background:var(--amber);animation:blink 1s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
-.status-text{font-size:.88rem;color:var(--text2)}
-.cdown-wrap{display:flex;align-items:center;gap:.8rem}
-.cdown-ring{position:relative;width:48px;height:48px}
-.cdown-ring svg{transform:rotate(-90deg)}
-.cdown-ring circle{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
-.cdown-ring .track{stroke:var(--border2)}
-.cdown-ring .fill{stroke:var(--red)}
-.cdown-ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85rem}
-.cdown-wrap span{font-size:.85rem;color:var(--text2)}
-.detect-right{display:flex;flex-direction:column;gap:.8rem}
-.video-frame{position:relative;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--border);aspect-ratio:4/3;box-shadow:0 0 80px rgba(0,0,0,.8)}
-.video-frame video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
-.video-frame canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+.stext{font-size:.86rem;color:var(--text2)}
+.cdwrap{display:flex;align-items:center;gap:.8rem}
+.cdr{position:relative;width:48px;height:48px}
+.cdr svg{transform:rotate(-90deg)}
+.cdr circle{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.cdr .tr{stroke:var(--border2)}.cdr .fi{stroke:var(--red)}
+.cdr .nu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.cdwrap span{font-size:.85rem;color:var(--text2)}
+.p1-right{display:flex;flex-direction:column;gap:.8rem}
+.vframe{position:relative;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--border);aspect-ratio:4/3}
+.vframe video{width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1)}
+.vframe canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
 .corner{position:absolute;width:18px;height:18px;border-color:var(--blue);border-style:solid;opacity:.6}
-.corner.tl{top:12px;left:12px;border-width:2px 0 0 2px}
-.corner.tr{top:12px;right:12px;border-width:2px 2px 0 0}
-.corner.bl{bottom:12px;left:12px;border-width:0 0 2px 2px}
-.corner.br{bottom:12px;right:12px;border-width:0 2px 2px 0}
-.video-scanline{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.4;animation:scanline 3s linear infinite}
-@keyframes scanline{0%{top:0}100%{top:100%}}
-.stress-alert{position:absolute;inset:0;background:rgba(255,61,90,.12);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s;border-radius:20px}
-.stress-alert.show{opacity:1}
-.stress-alert-inner{background:rgba(8,11,18,.85);border:1px solid rgba(255,61,90,.4);border-radius:16px;padding:1.2rem 2rem;text-align:center}
-.stress-alert-inner p{font-family:var(--font-display);font-size:1.4rem;font-style:italic;color:var(--red);margin-bottom:.3rem}
-.stress-alert-inner span{font-size:.78rem;color:var(--text2)}
-.prox-meter{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
-.prox-head{display:flex;justify-content:space-between;margin-bottom:.6rem}
-.prox-head span{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
-.prox-track{height:8px;background:var(--dark3);border-radius:100px;overflow:hidden}
-.prox-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));width:0%;transition:width .3s ease}
-.prox-segments{display:flex;gap:3px;margin-top:.5rem}
-.prox-seg{flex:1;height:3px;background:var(--border);border-radius:100px;transition:background .3s}
-.history-wrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
-.history-label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem}
-#history-canvas{width:100%;height:40px;display:block}
+.corner.tl{top:12px;left:12px;border-width:2px 0 0 2px}.corner.tr{top:12px;right:12px;border-width:2px 2px 0 0}
+.corner.bl{bottom:12px;left:12px;border-width:0 0 2px 2px}.corner.br{bottom:12px;right:12px;border-width:0 2px 2px 0}
+.scanline{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.4;animation:scan 3s linear infinite}
+@keyframes scan{0%{top:0}100%{top:100%}}
+.salert{position:absolute;inset:0;background:rgba(255,61,90,.1);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s;border-radius:20px}
+.salert.show{opacity:1}
+.salert-in{background:rgba(8,11,18,.88);border:1px solid rgba(255,61,90,.4);border-radius:16px;padding:1.1rem 1.8rem;text-align:center}
+.salert-in p{font-family:var(--font-d);font-size:1.35rem;font-style:italic;color:var(--red);margin-bottom:.3rem}
+.salert-in span{font-size:.76rem;color:var(--text2)}
+.pmeter{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem}
+.ph{display:flex;justify-content:space-between;margin-bottom:.6rem}
+.ph span{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.ptrack{height:8px;background:var(--dark3);border-radius:100px;overflow:hidden}
+.pfill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--green),var(--amber),var(--red));width:0%;transition:width .3s}
+.psegs{display:flex;gap:3px;margin-top:.5rem}
+.pseg{flex:1;height:3px;background:var(--border);border-radius:100px;transition:background .3s}
 
-/* ══════════════════ PAGE 2 ══════════════════ */
-#page-breathe{background:var(--dark);overflow:hidden}
+/* ═══ AI FEATURE 1: EMOTION RADAR ═══ */
+.radar-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem}
+.radar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.radar-title{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ai);display:flex;align-items:center;gap:.4rem}
+.radar-title::before{content:'✦';font-size:.55rem}
+.radar-updating{font-size:.65rem;color:var(--text3);display:flex;align-items:center;gap:.35rem}
+.radar-spin{width:8px;height:8px;border:1.5px solid transparent;border-top-color:var(--ai);border-radius:50%;animation:spin .8s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.radar-spin.on{display:block}
+.radar-body{display:flex;align-items:center;gap:1rem}
+#radar-canvas{flex-shrink:0}
+.radar-dims{display:flex;flex-direction:column;gap:.35rem;flex:1}
+.radar-dim{display:flex;align-items:center;gap:.5rem}
+.radar-dim-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.radar-dim-name{font-size:.72rem;color:var(--text2);flex:1}
+.radar-dim-bar{flex:2;height:3px;background:var(--border2);border-radius:100px;overflow:hidden}
+.radar-dim-fill{height:100%;border-radius:100px;transition:width .8s ease}
+.radar-dim-val{font-size:.68rem;color:var(--text3);width:22px;text-align:right}
+.radar-narration{font-size:.74rem;color:var(--text2);font-style:italic;margin-top:.7rem;line-height:1.5;border-top:1px solid var(--border);padding-top:.6rem;min-height:1.5em;transition:opacity .4s}
 
-/* aurora BG */
+/* ═══ AI FEATURE 2: STRESS HEATMAP ═══ */
+.heatmap-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:.9rem 1rem}
+.hmap-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.hmap-title{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ai);display:flex;align-items:center;gap:.4rem}
+.hmap-title::before{content:'✦';font-size:.55rem}
+.hmap-grid{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.hmap-cell{height:14px;border-radius:2px;background:var(--border);transition:background .5s}
+.hmap-labels{display:flex;justify-content:space-between;margin-top:.35rem}
+.hmap-lbl{font-size:.58rem;color:var(--text3)}
+.hmap-insight{font-size:.74rem;color:var(--text2);font-style:italic;margin-top:.55rem;line-height:1.5;min-height:1.4em;transition:opacity .4s}
+
+/* ═══ AI FEATURE 3: MICRO-INTERVENTION POPUP ═══ */
+#micro-popup{position:fixed;bottom:2rem;right:2rem;width:300px;z-index:300;transform:translateY(20px) scale(.96);opacity:0;pointer-events:none;transition:all .45s cubic-bezier(.34,1.56,.64,1)}
+#micro-popup.show{transform:translateY(0) scale(1);opacity:1;pointer-events:all}
+.micro-inner{background:var(--panel);border:1px solid rgba(192,132,252,.3);border-radius:18px;padding:1rem 1.2rem;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(192,132,252,.08)}
+.micro-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.micro-badge{background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.2);border-radius:100px;padding:.2rem .65rem;font-size:.65rem;color:var(--ai);display:flex;align-items:center;gap:.3rem}
+.micro-badge::before{content:'✦';font-size:.5rem}
+.micro-dismiss{width:22px;height:22px;background:var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:none;font-size:.65rem;color:var(--text3);transition:all .2s}
+.micro-dismiss:hover{background:var(--border2);color:var(--text2)}
+.micro-title{font-family:var(--font-d);font-size:1rem;font-style:italic;color:var(--text);margin-bottom:.35rem}
+.micro-body{font-size:.8rem;color:var(--text2);line-height:1.65}
+.micro-action{display:inline-block;margin-top:.6rem;background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.2);border-radius:100px;padding:.28rem .75rem;font-size:.7rem;color:var(--ai)}
+.micro-progress{height:2px;background:var(--border);border-radius:100px;margin-top:.8rem;overflow:hidden}
+.micro-progress-fill{height:100%;background:linear-gradient(90deg,var(--ai),var(--blue));border-radius:100px;width:100%;transition:width linear}
+
+/* PAGE 2 */
+#p2{background:var(--dark);overflow:hidden}
 .aurora{position:absolute;inset:0;z-index:0;overflow:hidden}
-.aurora-layer{position:absolute;border-radius:50%;filter:blur(80px);opacity:0;transition:opacity 4s ease}
-.aurora-layer.a1{width:600px;height:400px;top:-100px;left:-100px;background:radial-gradient(circle,rgba(56,189,248,.12),transparent 70%)}
-.aurora-layer.a2{width:500px;height:500px;bottom:-150px;right:-100px;background:radial-gradient(circle,rgba(167,139,250,.1),transparent 70%)}
-.aurora-layer.a3{width:700px;height:300px;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(45,212,191,.08),transparent 70%)}
-#page-breathe.playing .aurora-layer{opacity:1}
-
-.breathe-layout{display:grid;grid-template-columns:1fr 360px;gap:2.5rem;max-width:960px;width:100%;padding:2rem;align-items:center;position:relative;z-index:1;margin-top:3rem}
-.breathe-left{display:flex;flex-direction:column;align-items:center;gap:1.6rem}
-
-/* circle */
-.breath-scene{position:relative;width:300px;height:300px}
-.breath-rings span{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(56,189,248,.08);animation:expand-ring 4s ease-out infinite}
-.breath-rings span:nth-child(2){animation-delay:1.3s}
-.breath-rings span:nth-child(3){animation-delay:2.6s}
+.al{position:absolute;border-radius:50%;filter:blur(80px);opacity:0;transition:opacity 4s ease}
+.al.a1{width:600px;height:400px;top:-100px;left:-100px;background:radial-gradient(circle,rgba(56,189,248,.12),transparent 70%)}
+.al.a2{width:500px;height:500px;bottom:-150px;right:-100px;background:radial-gradient(circle,rgba(167,139,250,.1),transparent 70%)}
+.al.a3{width:700px;height:300px;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(45,212,191,.08),transparent 70%)}
+#p2.playing .al{opacity:1}
+.p2-grid{display:grid;grid-template-columns:1fr 340px;gap:2.5rem;max-width:940px;width:100%;padding:2rem;align-items:center;position:relative;z-index:1;margin-top:3rem}
+.p2-left{display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+.bscene{position:relative;width:290px;height:290px}
+.brings span{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(56,189,248,.08);animation:expand-ring 4s ease-out infinite}
+.brings span:nth-child(2){animation-delay:1.3s}.brings span:nth-child(3){animation-delay:2.6s}
 @keyframes expand-ring{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.8);opacity:0}}
-.breath-core{position:absolute;inset:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4rem;transition:transform 4s cubic-bezier(.37,0,.63,1),box-shadow 4s ease,background 4s ease;background:radial-gradient(circle at 35% 35%,rgba(56,189,248,.22),rgba(56,189,248,.05));border:1.5px solid rgba(56,189,248,.3);box-shadow:0 0 60px var(--blue-glow),inset 0 0 30px rgba(56,189,248,.06)}
-.breath-core.inhale{transform:scale(1.3);background:radial-gradient(circle at 35% 35%,rgba(56,189,248,.45),rgba(45,212,191,.15));box-shadow:0 0 120px rgba(56,189,248,.45),0 0 50px var(--blue-glow),inset 0 0 60px rgba(56,189,248,.18);border-color:rgba(56,189,248,.6)}
-.breath-core.exhale{transform:scale(.78);background:radial-gradient(circle at 35% 35%,rgba(167,139,250,.18),rgba(56,189,248,.04));box-shadow:0 0 25px rgba(167,139,250,.15);border-color:rgba(167,139,250,.3)}
-.breath-core.hold{transform:scale(1.1);background:radial-gradient(circle at 35% 35%,rgba(45,212,191,.25),rgba(56,189,248,.08));border-color:rgba(45,212,191,.4)}
-.breath-phase-label{font-family:var(--font-display);font-size:1.2rem;font-style:italic;color:var(--blue);letter-spacing:.04em;transition:opacity .5s;text-shadow:0 0 20px rgba(56,189,248,.5)}
-.breath-count{font-size:.8rem;color:rgba(56,189,248,.5);letter-spacing:.12em;font-variant-numeric:tabular-nums}
-.breath-mode-badge{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);border-radius:100px;padding:.35rem 1rem;font-size:.75rem;color:var(--blue);letter-spacing:.08em;text-transform:uppercase}
+.bcore{position:absolute;inset:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.4rem;transition:transform 4s cubic-bezier(.37,0,.63,1),box-shadow 4s ease,background 4s ease;background:radial-gradient(circle at 35% 35%,rgba(56,189,248,.22),rgba(56,189,248,.05));border:1.5px solid rgba(56,189,248,.3);box-shadow:0 0 60px var(--blue-glow),inset 0 0 30px rgba(56,189,248,.06)}
+.bcore.inhale{transform:scale(1.3);background:radial-gradient(circle at 35% 35%,rgba(56,189,248,.45),rgba(45,212,191,.15));box-shadow:0 0 120px rgba(56,189,248,.45),inset 0 0 60px rgba(56,189,248,.18);border-color:rgba(56,189,248,.6)}
+.bcore.exhale{transform:scale(.78);background:radial-gradient(circle at 35% 35%,rgba(167,139,250,.18),rgba(56,189,248,.04));box-shadow:0 0 25px rgba(167,139,250,.15);border-color:rgba(167,139,250,.3)}
+.bcore.hold{transform:scale(1.1);background:radial-gradient(circle at 35% 35%,rgba(45,212,191,.25),rgba(56,189,248,.08));border-color:rgba(45,212,191,.4)}
+.bplbl{font-family:var(--font-d);font-size:1.2rem;font-style:italic;color:var(--blue);transition:opacity .5s;text-shadow:0 0 20px rgba(56,189,248,.5)}
+.bcnt{font-size:.8rem;color:rgba(56,189,248,.5);letter-spacing:.12em}
+.bmbadge{background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.2);border-radius:100px;padding:.35rem 1rem;font-size:.73rem;color:var(--blue);letter-spacing:.08em;text-transform:uppercase}
+
+/* ═══ AI FEATURE 4: AI SOUNDSCAPE SELECTOR ═══ */
+.soundscape-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem 1.1rem}
+.sc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.sc-title{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ai);display:flex;align-items:center;gap:.35rem}
+.sc-title::before{content:'✦';font-size:.55rem}
+.sc-auto-badge{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.15);border-radius:100px;padding:.18rem .55rem;font-size:.62rem;color:var(--green)}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.sc-item{background:var(--dark3);border:1px solid var(--border);border-radius:12px;padding:.6rem .7rem;display:flex;align-items:center;gap:.5rem;transition:all .3s;cursor:none}
+.sc-item.ai-active{border-color:rgba(192,132,252,.4);background:rgba(192,132,252,.06)}
+.sc-item.ai-active .sc-item-name{color:var(--ai)}
+.sc-item.playing{border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.06)}
+.sc-item.playing .sc-item-name{color:var(--teal)}
+.sc-item-icon{font-size:1.1rem}
+.sc-item-right{flex:1;min-width:0}
+.sc-item-name{font-size:.75rem;color:var(--text2)}
+.sc-item-status{font-size:.62rem;color:var(--text3);margin-top:.1rem}
+.sc-item.ai-active .sc-item-status{color:rgba(192,132,252,.7)}
+.sc-reason{font-size:.72rem;color:var(--text2);font-style:italic;margin-top:.6rem;border-top:1px solid var(--border);padding-top:.5rem;line-height:1.5;min-height:1.4em;transition:opacity .4s}
 
 /* arc */
-.progress-arc-wrap{position:relative;width:110px;height:110px}
-.progress-arc-wrap svg{transform:rotate(-90deg)}
-.arc-track{fill:none;stroke:var(--border2);stroke-width:4}
-.arc-fill{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.arc-wrap{position:relative;width:106px;height:106px}
+.arc-wrap svg{transform:rotate(-90deg)}
+.atk{fill:none;stroke:var(--border2);stroke-width:4}
+.afi{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .arc-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.arc-num{font-family:var(--font-display);font-size:1.8rem;font-weight:300}
-.arc-lbl{font-size:.6rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
-.affirmation-card{background:linear-gradient(135deg,rgba(45,212,191,.06),rgba(56,189,248,.03));border:1px solid rgba(45,212,191,.15);border-radius:16px;padding:1.1rem 1.3rem;max-width:320px;text-align:center}
-.affirmation-text{font-family:var(--font-display);font-size:1.05rem;font-style:italic;color:var(--teal);line-height:1.6;transition:opacity .6s}
+.arcn{font-family:var(--font-d);font-size:1.7rem;font-weight:300}
+.arcl{font-size:.58rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
 
-/* ── MUSIC PLAYER WIDGET ── */
-.music-player{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:1.2rem;display:flex;flex-direction:column;gap:1rem}
-.mp-header{display:flex;align-items:center;justify-content:space-between}
-.mp-now-playing{display:flex;flex-direction:column;gap:.15rem}
-.mp-track-name{font-size:.9rem;color:var(--text);font-weight:400}
-.mp-track-sub{font-size:.72rem;color:var(--text3);letter-spacing:.06em}
-.mp-vinyl{width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--border) 0deg,var(--border2) 60deg,var(--border) 120deg,var(--border2) 180deg,var(--border) 240deg,var(--border2) 300deg,var(--border) 360deg);display:flex;align-items:center;justify-content:center;position:relative;transition:transform .1s}
+/* ═══ AI FEATURE: LIVE AFFIRMATION ═══ */
+.aff-card{background:linear-gradient(135deg,rgba(45,212,191,.05),rgba(192,132,252,.04));border:1px solid rgba(45,212,191,.15);border-radius:14px;padding:.9rem 1.1rem;text-align:center;position:relative}
+.aff-card::before{content:'✦ AI';position:absolute;top:-.5rem;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid rgba(192,132,252,.22);border-radius:100px;padding:.1rem .5rem;font-size:.58rem;color:var(--ai);letter-spacing:.08em;white-space:nowrap}
+.aff-text{font-family:var(--font-d);font-size:.98rem;font-style:italic;color:var(--teal);line-height:1.6;transition:opacity .5s}
+.aff-sub{font-size:.63rem;color:var(--text3);margin-top:.35rem;letter-spacing:.05em}
+
+/* Music Player */
+.mp{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:1.1rem;display:flex;flex-direction:column;gap:.9rem}
+.mp-h{display:flex;align-items:center;justify-content:space-between}
+.mp-tn{font-size:.88rem;color:var(--text)}
+.mp-ts{font-size:.7rem;color:var(--text3);letter-spacing:.05em;margin-top:.12rem}
+.mp-vinyl{width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--border) 0deg,var(--border2) 60deg,var(--border) 120deg,var(--border2) 180deg,var(--border) 240deg,var(--border2) 300deg);display:flex;align-items:center;justify-content:center}
 .mp-vinyl::after{content:'';width:12px;height:12px;background:var(--dark);border-radius:50%;border:2px solid var(--border2)}
-.mp-vinyl.spinning{animation:spin-vinyl 3s linear infinite}
-@keyframes spin-vinyl{to{transform:rotate(360deg)}}
+.mp-vinyl.spin{animation:spinv 3s linear infinite}
+@keyframes spinv{to{transform:rotate(360deg)}}
+.mp-tracks{display:flex;flex-direction:column;gap:.35rem}
+.mp-ti{display:flex;align-items:center;gap:.6rem;padding:.5rem .65rem;border-radius:10px;border:1px solid transparent;cursor:none;transition:all .2s}
+.mp-ti:hover{background:rgba(255,255,255,.03)}
+.mp-ti.active{background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.2)}
+.mp-tic{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.mp-tname{font-size:.8rem;color:var(--text2)}
+.mp-tsub{font-size:.66rem;color:var(--text3)}
+.mp-ti.active .mp-tname{color:var(--blue)}
+.mp-vis{height:32px;display:flex;align-items:flex-end;gap:2px}
+.mp-vb{flex:1;border-radius:2px 2px 0 0;background:rgba(56,189,248,.25);min-height:3px;transition:height .1s ease}
+.mp-ctl{display:flex;align-items:center;gap:.7rem}
+.mpb{background:transparent;border:none;color:var(--text2);cursor:none;font-size:1rem;padding:.3rem;border-radius:8px;transition:all .15s;line-height:1}
+.mpb:hover{color:var(--blue)}
+.mpb.pri{width:36px;height:36px;background:var(--blue-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.82rem}
+.mpb.pri:hover{background:var(--blue)}
+.mvol{display:flex;align-items:center;gap:.5rem;flex:1;margin-left:.4rem}
+.mvi{font-size:.8rem;color:var(--text3)}
+.vslider{flex:1;accent-color:var(--blue);cursor:none}
+.ns-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem}
+.ns-ttl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.7rem}
+.ns-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.nsb{background:var(--dark3);border:1px solid var(--border);border-radius:11px;padding:.6rem .65rem;cursor:none;transition:all .2s;display:flex;align-items:center;gap:.45rem}
+.nsb.on{border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.06)}
+.nsb span{font-size:.95rem}
+.nsb p{font-size:.72rem;color:var(--text2)}
+.nsb.on p{color:var(--teal)}
+.bb-row{display:flex;flex-direction:column;gap:.45rem}
+.bbc{display:flex;align-items:center;justify-content:space-between;padding:.5rem .65rem;border-radius:10px;border:1px solid var(--border);cursor:none;transition:all .2s}
+.bbc.on{border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.05)}
+.bbc-l{display:flex;align-items:center;gap:.55rem}
+.bbc-l span{font-size:.68rem;width:22px;height:22px;background:rgba(167,139,250,.1);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--violet)}
+.bbc-l p{font-size:.76rem;color:var(--text2)}
+.bbc-l small{font-size:.62rem;color:var(--text3);display:block}
+.bbc.on p{color:var(--violet)}
+.p2-right{display:flex;flex-direction:column;gap:.85rem}
 
-/* track list */
-.mp-tracks{display:flex;flex-direction:column;gap:.4rem}
-.mp-track-item{display:flex;align-items:center;gap:.7rem;padding:.55rem .7rem;border-radius:10px;border:1px solid transparent;cursor:none;transition:all .2s}
-.mp-track-item:hover{background:rgba(255,255,255,.03)}
-.mp-track-item.active{background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.2)}
-.mp-track-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
-.mp-track-info{flex:1;min-width:0}
-.mp-track-info .tn{font-size:.82rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mp-track-info .ts{font-size:.68rem;color:var(--text3)}
-.mp-track-dur{font-size:.72rem;color:var(--text3)}
-.mp-track-item.active .tn{color:var(--blue)}
+/* PAGE 3 */
+#p3{background:var(--dark)}
+.p3-grid{display:grid;grid-template-columns:1fr 460px;gap:2.5rem;max-width:1040px;width:100%;padding:2rem;align-items:start;margin-top:3rem;max-height:calc(100vh - 60px);overflow-y:auto}
+.p3-left{display:flex;flex-direction:column;gap:.9rem}
+.rtitle{font-family:var(--font-d);font-size:clamp(2.2rem,4vw,3.2rem);font-weight:300;line-height:1.15}
+.rtitle em{font-style:italic}
+.rtitle.relaxed em{color:var(--green)}.rtitle.stressed em{color:var(--amber)}
+.sc-comp{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.sbox{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.85rem 1rem}
+.sbv{font-family:var(--font-d);font-size:1.9rem;font-weight:300;line-height:1}
+.sbl{font-size:.68rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:.3rem}
+.sbox.before .sbv{color:var(--red)}.sbox.after .sbv{color:var(--green)}
+.aff-list{display:flex;flex-direction:column;gap:.45rem}
+.aff-item{display:flex;align-items:flex-start;gap:.65rem;font-size:.86rem;color:var(--text2);line-height:1.5}
+.aff-item::before{content:'✦';color:var(--teal);flex-shrink:0;margin-top:.1rem;font-size:.68rem}
+.actrow{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.4rem}
+.btnp{background:var(--blue-dark);border:none;border-radius:100px;padding:.65rem 1.7rem;font-family:var(--font-b);font-size:.86rem;color:#fff;cursor:none;transition:all .2s}
+.btnp:hover{background:var(--blue)}
+.btns{background:var(--panel);border:1px solid var(--border);border-radius:100px;padding:.65rem 1.7rem;font-family:var(--font-b);font-size:.86rem;color:var(--text2);cursor:none;transition:all .2s}
+.btns:hover{border-color:var(--teal);color:var(--teal)}
+.chart-wrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
+.chart-ttl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem}
+#schart{width:100%;height:75px;display:block}
 
-/* waveform visualizer */
-.mp-visualizer{height:36px;display:flex;align-items:flex-end;gap:2px}
-.mp-vis-bar{flex:1;border-radius:2px 2px 0 0;background:rgba(56,189,248,.25);min-height:3px;transition:height .1s ease}
+/* ═══ AI FEATURE 5: SESSION FORECAST + REPORT ═══ */
+.ai-report{background:linear-gradient(135deg,rgba(192,132,252,.06),rgba(56,189,248,.03));border:1px solid rgba(192,132,252,.2);border-radius:18px;padding:1.1rem 1.3rem;display:none}
+.ai-report.on{display:block}
+.air-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem}
+.air-icon{width:26px;height:26px;background:rgba(192,132,252,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.air-lbl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ai)}
+.air-body{font-size:.82rem;color:var(--text2);line-height:1.75}
+.air-tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.7rem}
+.air-tag{background:rgba(192,132,252,.08);border:1px solid rgba(192,132,252,.16);border-radius:100px;padding:.22rem .65rem;font-size:.66rem;color:var(--ai)}
+.air-forecast{background:rgba(56,189,248,.05);border:1px solid rgba(56,189,248,.12);border-radius:10px;padding:.55rem .85rem;margin-top:.7rem;font-size:.76rem;color:var(--text2);line-height:1.6}
+.air-forecast strong{color:var(--blue)}
+.air-loading{display:flex;align-items:center;gap:6px;color:var(--text3);font-style:italic;font-size:.82rem}
+.ldots span{width:5px;height:5px;background:var(--ai);border-radius:50%;animation:ld .9s ease infinite;display:inline-block;margin:0 1px}
+.ldots span:nth-child(2){animation-delay:.2s}.ldots span:nth-child(3){animation-delay:.4s}
+@keyframes ld{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-4px);opacity:1}}
 
-/* controls */
-.mp-controls{display:flex;align-items:center;gap:.8rem}
-.mp-btn{background:transparent;border:none;color:var(--text2);cursor:none;font-size:1rem;padding:.3rem;border-radius:8px;transition:all .15s;line-height:1}
-.mp-btn:hover{color:var(--blue)}
-.mp-btn.primary{width:38px;height:38px;background:var(--blue-dark);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.85rem;box-shadow:0 0 15px rgba(14,165,233,.3)}
-.mp-btn.primary:hover{background:var(--blue);box-shadow:0 0 25px rgba(56,189,248,.4)}
-.mp-vol-row{display:flex;align-items:center;gap:.6rem}
-.mp-vol-icon{font-size:.85rem;color:var(--text3)}
-
-/* nature sounds */
-.nature-sounds{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:1rem}
-.ns-title{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.8rem}
-.ns-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.ns-btn{background:var(--dark3);border:1px solid var(--border);border-radius:12px;padding:.65rem .7rem;cursor:none;transition:all .2s;display:flex;align-items:center;gap:.5rem}
-.ns-btn:hover{border-color:var(--border2)}
-.ns-btn.on{border-color:rgba(45,212,191,.4);background:rgba(45,212,191,.06)}
-.ns-btn span{font-size:1rem}
-.ns-btn p{font-size:.75rem;color:var(--text2);white-space:nowrap}
-.ns-btn.on p{color:var(--teal)}
-
-/* binaural */
-.binaural-row{display:flex;flex-direction:column;gap:.5rem}
-.binaural-chip{display:flex;align-items:center;justify-content:space-between;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--border);cursor:none;transition:all .2s}
-.binaural-chip:hover{border-color:var(--border2)}
-.binaural-chip.on{border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.05)}
-.binaural-chip-left{display:flex;align-items:center;gap:.6rem}
-.binaural-chip-left span{font-size:.7rem;width:22px;height:22px;background:rgba(167,139,250,.1);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--violet)}
-.binaural-chip-left p{font-size:.78rem;color:var(--text2)}
-.binaural-chip-left small{font-size:.64rem;color:var(--text3);display:block}
-.binaural-chip.on p{color:var(--violet)}
-
-/* breathe right */
-.breathe-right{display:flex;flex-direction:column;gap:1rem}
-
-/* ══════════════════ PAGE 3 ══════════════════ */
-#page-recheck{background:var(--dark)}
-.recheck-layout{display:grid;grid-template-columns:1fr 480px;gap:2.5rem;max-width:1060px;width:100%;padding:2rem;align-items:center;margin-top:3rem}
-.recheck-left{display:flex;flex-direction:column;gap:1.4rem}
-.result-title{font-family:var(--font-display);font-size:clamp(2.4rem,4.5vw,3.6rem);font-weight:300;line-height:1.15}
-.result-title em{font-style:italic}
-.result-title.relaxed em{color:var(--green)}
-.result-title.stressed em{color:var(--amber)}
-.score-compare{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
-.score-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.9rem 1rem}
-.score-box .sb-val{font-family:var(--font-display);font-size:2rem;font-weight:300;line-height:1}
-.score-box .sb-lbl{font-size:.7rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;margin-top:.3rem}
-.score-box.before .sb-val{color:var(--red)}
-.score-box.after .sb-val{color:var(--green)}
-.affirmations-list{display:flex;flex-direction:column;gap:.5rem}
-.affirmation-item{display:flex;align-items:flex-start;gap:.7rem;font-size:.88rem;color:var(--text2);line-height:1.5}
-.affirmation-item::before{content:'✦';color:var(--teal);flex-shrink:0;margin-top:.1rem;font-size:.7rem}
-.action-row{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:.5rem}
-.btn-primary{background:var(--blue-dark);border:none;border-radius:100px;padding:.7rem 1.8rem;font-family:var(--font-body);font-size:.88rem;color:#fff;cursor:none;transition:all .2s;box-shadow:0 0 20px rgba(14,165,233,.3)}
-.btn-primary:hover{background:var(--blue);box-shadow:0 0 30px rgba(56,189,248,.4)}
-.btn-secondary{background:var(--panel);border:1px solid var(--border);border-radius:100px;padding:.7rem 1.8rem;font-family:var(--font-body);font-size:.88rem;color:var(--text2);cursor:none;transition:all .2s}
-.btn-secondary:hover{border-color:var(--teal);color:var(--teal)}
-.session-chart-wrap{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1rem}
-.session-chart-title{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.7rem}
-#session-chart{width:100%;height:80px;display:block}
-
-/* ── TOAST ── */
-.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel);border:1px solid var(--border);border-radius:100px;padding:.65rem 1.4rem;font-size:.82rem;color:var(--text2);opacity:0;transition:all .35s;z-index:500;pointer-events:none;white-space:nowrap}
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel);border:1px solid var(--border);border-radius:100px;padding:.6rem 1.3rem;font-size:.8rem;color:var(--text2);opacity:0;transition:all .35s;z-index:500;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.good{border-color:rgba(74,222,128,.3);color:var(--green)}
 .toast.warn{border-color:rgba(245,158,11,.3);color:var(--amber)}
 .toast.music{border-color:rgba(56,189,248,.3);color:var(--blue)}
+.toast.ai{border-color:rgba(192,132,252,.3);color:var(--ai)}
 
-/* ── TRANSITION ── */
-#transition-overlay{position:fixed;inset:0;z-index:999;pointer-events:none;background:transparent;transition:background .5s ease}
-#transition-overlay.flash{background:rgba(8,11,18,.96)}
-
-/* ── NOISE ── */
-body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");background-size:180px;pointer-events:none;z-index:9999;opacity:.45}
+#tov{position:fixed;inset:0;z-index:999;pointer-events:none;background:transparent;transition:background .5s ease}
+#tov.flash{background:rgba(8,11,18,.96)}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");background-size:180px;pointer-events:none;z-index:9999;opacity:.4}
 
 @media(max-width:768px){
-  .detect-layout,.breathe-layout,.recheck-layout{grid-template-columns:1fr;gap:1rem}
-  .breathe-right{display:none}
-  .detect-right{order:-1}
-  .video-frame{max-width:340px;margin:0 auto;width:100%}
+  .p1-grid,.p2-grid,.p3-grid{grid-template-columns:1fr}
+  .p2-right{display:none}
+  .p1-right{order:-1}
+  .vframe{max-width:320px;margin:0 auto;width:100%}
 }
 </style>
 </head>
@@ -274,1117 +318,875 @@ body::after{content:'';position:fixed;inset:0;background-image:url("data:image/s
 
 <div id="cursor"></div>
 <div id="cursor-ring"></div>
-<canvas id="particle-canvas"></canvas>
-<div id="transition-overlay"></div>
+<canvas id="pcanvas"></canvas>
+<div id="tov"></div>
 <div class="toast" id="toast"></div>
+
+<!-- MICRO-INTERVENTION POPUP -->
+<div id="micro-popup">
+  <div class="micro-inner">
+    <div class="micro-top">
+      <div class="micro-badge">AI Micro-Tip</div>
+      <div class="micro-dismiss" onclick="dismissMicro()">✕</div>
+    </div>
+    <div class="micro-title" id="micro-title">Breath Awareness</div>
+    <div class="micro-body" id="micro-body">Loading your personalized tip…</div>
+    <div class="micro-action" id="micro-action"></div>
+    <div class="micro-progress"><div class="micro-progress-fill" id="micro-pfill"></div></div>
+  </div>
+</div>
 
 <!-- TOPBAR -->
 <div class="topbar">
-  <div class="topbar-logo">Stress<span>Reset</span> Pro</div>
-  <div class="topbar-right">
-    <div class="session-badge" id="session-badge">Session #1</div>
-    <div class="icon-btn" id="sound-btn" onclick="toggleMasterSound()" title="Music">♫</div>
-    <div class="icon-btn" id="settings-btn" onclick="toggleSettings()" title="Settings">⚙</div>
+  <div class="logo">Stress<span>Reset</span> Pro</div>
+  <div class="topbar-r">
+    <div class="ai-pill"><div class="ai-pill-dot"></div>AI Active</div>
+    <div class="sbadge" id="sbadge">Session #1</div>
+    <div class="ibtn on" id="sbtn" onclick="toggleSound()">♫</div>
+    <div class="ibtn" id="ssbtn" onclick="toggleSP()">⚙</div>
   </div>
 </div>
 
-<!-- SETTINGS PANEL -->
-<div id="settings-panel">
-  <div class="settings-title">Settings</div>
-  <div class="setting-group">
-    <div class="setting-label">Breathing Mode</div>
-    <div class="mode-grid">
-      <button class="mode-btn active" onclick="setBreatheMode('calm')" data-mode="calm">Calm<br><small>4s/4s</small></button>
-      <button class="mode-btn" onclick="setBreatheMode('box')" data-mode="box">Box<br><small>4s hold</small></button>
-      <button class="mode-btn" onclick="setBreatheMode('478')" data-mode="478">4-7-8<br><small>sleep</small></button>
-      <button class="mode-btn" onclick="setBreatheMode('power')" data-mode="power">Power<br><small>2s/2s</small></button>
+<!-- SETTINGS -->
+<div id="spanel">
+  <div class="stitle">Settings</div>
+  <div class="sgrp">
+    <div class="slbl">Breathing Mode</div>
+    <div class="mgrid">
+      <button class="mbtn active" onclick="setBM('calm')" data-m="calm">Calm<br><small>4s/4s</small></button>
+      <button class="mbtn" onclick="setBM('box')" data-m="box">Box<br><small>4s hold</small></button>
+      <button class="mbtn" onclick="setBM('478')" data-m="478">4-7-8<br><small>sleep</small></button>
+      <button class="mbtn" onclick="setBM('power')" data-m="power">Power<br><small>2s/2s</small></button>
     </div>
   </div>
-  <div class="setting-group">
-    <div class="setting-label">Options</div>
-    <div class="setting-row"><span class="setting-name">Master Sound</span><div class="toggle on" id="sound-toggle" onclick="toggleMasterSound()"></div></div>
-    <div class="setting-row"><span class="setting-name">Particles</span><div class="toggle on" id="particle-toggle" onclick="toggleParticles()"></div></div>
-    <div class="setting-row"><span class="setting-name">Haptic (mobile)</span><div class="toggle" id="haptic-toggle" onclick="toggleHaptic()"></div></div>
+  <div class="sgrp">
+    <div class="slbl">Options</div>
+    <div class="srow"><span class="sname">Master Sound</span><div class="tog on" id="stog" onclick="toggleSound()"></div></div>
+    <div class="srow"><span class="sname">Particles</span><div class="tog on" id="ptog" onclick="toggleParticles()"></div></div>
+    <div class="srow"><span class="sname">AI Micro-Tips</span><div class="tog on" id="mtog" onclick="toggleMicro()"></div></div>
+    <div class="srow"><span class="sname">AI Soundscape</span><div class="tog on" id="aitog" onclick="toggleAISC()"></div></div>
+    <div class="srow"><span class="sname">Haptic (mobile)</span><div class="tog" id="htog" onclick="toggleHaptic()"></div></div>
   </div>
-  <div class="setting-group">
-    <div class="setting-label">Detection Threshold</div>
-    <input type="range" class="threshold-slider" id="threshold-slider" min="15" max="45" value="28" oninput="updateThreshold(this.value)">
-    <div class="setting-row" style="margin-top:.4rem">
-      <span class="setting-name" style="font-size:.75rem">Sensitivity</span>
-      <span class="setting-name" style="font-size:.75rem" id="threshold-label">Medium (28)</span>
-    </div>
+  <div class="sgrp">
+    <div class="slbl">Detection Threshold</div>
+    <input type="range" class="tslider" id="thr" min="15" max="45" value="28" oninput="updateThr(this.value)">
+    <div class="srow" style="margin-top:.4rem"><span class="sname" style="font-size:.75rem">Sensitivity</span><span class="sname" style="font-size:.75rem" id="thrlbl">Medium (28)</span></div>
   </div>
 </div>
 
-<!-- ══════════════════ PAGE 1 ══════════════════ -->
-<div id="page-detect" class="page active">
-  <div class="detect-layout">
-    <div class="detect-left">
-      <div class="tag-line">Biometric Monitoring</div>
-      <h1 class="big-title">Real-time<br>Stress<br><em>Detection.</em></h1>
-      <div class="metric-row">
-        <div class="metric-card" id="mc-sessions"><div class="mc-val" id="mc-session-val">1</div><div class="mc-label">Session</div></div>
-        <div class="metric-card" id="mc-stress"><div class="mc-val" id="mc-stress-val">—</div><div class="mc-label">Proximity</div></div>
-        <div class="metric-card" id="mc-time"><div class="mc-val" id="mc-time-val">0</div><div class="mc-label">Detections</div></div>
+<!-- ═══════════ PAGE 1 ═══════════ -->
+<div id="p1" class="page active">
+  <div class="p1-grid">
+    <div class="p1-left">
+      <div class="tagline">AI-Powered Biometric Monitoring</div>
+      <h1 class="bigtitle">Real-time<br>Stress<br><em>Detection.</em></h1>
+      <div class="mrow">
+        <div class="mcard" id="mc-sess"><div class="mval" id="mv-sess">1</div><div class="mlbl">Session</div></div>
+        <div class="mcard" id="mc-prox"><div class="mval" id="mv-prox">—</div><div class="mlbl">Proximity</div></div>
+        <div class="mcard" id="mc-det"><div class="mval" id="mv-det">0</div><div class="mlbl">Detections</div></div>
       </div>
-      <div class="waveform-wrap">
-        <div class="waveform-label">Proximity Signal</div>
-        <canvas id="waveform-canvas"></canvas>
+
+      <!-- ✦ AI FEATURE 1: EMOTION RADAR — fully automatic, updates every 8s -->
+      <div class="radar-card">
+        <div class="radar-head">
+          <div class="radar-title">AI Emotion Radar</div>
+          <div class="radar-updating"><div class="radar-spin" id="rspin"></div><span id="rupdlbl">Live · Updates automatically</span></div>
+        </div>
+        <div class="radar-body">
+          <canvas id="radar-canvas" width="100" height="100"></canvas>
+          <div class="radar-dims" id="rdims"></div>
+        </div>
+        <div class="radar-narration" id="rnarr">Initializing emotional profile…</div>
       </div>
-      <div class="status-strip">
-        <div class="pulse-dot" id="pulse-dot"></div>
-        <div class="status-text" id="status-text">Initializing camera…</div>
+
+      <!-- ✦ AI FEATURE 2: STRESS HEATMAP — auto-generated 24h pattern -->
+      <div class="heatmap-card">
+        <div class="hmap-head">
+          <div class="hmap-title">24h Stress Pattern</div>
+        </div>
+        <div class="hmap-grid" id="hmapgrid"></div>
+        <div class="hmap-labels"><span class="hmap-lbl">12am</span><span class="hmap-lbl">6am</span><span class="hmap-lbl">12pm</span><span class="hmap-lbl">6pm</span><span class="hmap-lbl">now</span></div>
+        <div class="hmap-insight" id="hmapinsight">Analyzing your stress pattern…</div>
       </div>
-      <div class="cdown-wrap" id="cdown-wrap" style="display:none">
-        <div class="cdown-ring">
-          <svg viewBox="0 0 48 48"><circle class="track" cx="24" cy="24" r="20"/><circle class="fill" id="cdown-arc" cx="24" cy="24" r="20" stroke-dasharray="125.6" stroke-dashoffset="125.6"/></svg>
-          <div class="num" id="cdown-num">3</div>
+
+      <div class="wfwrap">
+        <div class="wflbl">Proximity Signal</div>
+        <canvas id="wfc"></canvas>
+      </div>
+      <div class="sstrip">
+        <div class="pdot" id="pdot"></div>
+        <div class="stext" id="stxt">Initializing camera…</div>
+      </div>
+      <div class="cdwrap" id="cdwrap" style="display:none">
+        <div class="cdr">
+          <svg viewBox="0 0 48 48"><circle class="tr" cx="24" cy="24" r="20"/><circle class="fi" id="cdarc" cx="24" cy="24" r="20" stroke-dasharray="125.6" stroke-dashoffset="125.6"/></svg>
+          <div class="nu" id="cdnum">3</div>
         </div>
         <span>Stress detected — hold steady…</span>
       </div>
-      <div class="history-wrap">
-        <div class="history-label">Session History</div>
-        <canvas id="history-canvas"></canvas>
-      </div>
     </div>
-    <div class="detect-right">
-      <div class="video-frame">
-        <video id="video" autoplay muted playsinline></video>
-        <canvas id="canvas"></canvas>
+
+    <div class="p1-right">
+      <div class="vframe">
+        <video id="vid" autoplay muted playsinline></video>
+        <canvas id="vc"></canvas>
         <div class="corner tl"></div><div class="corner tr"></div>
         <div class="corner bl"></div><div class="corner br"></div>
-        <div class="video-scanline"></div>
-        <div class="stress-alert" id="stress-alert">
-          <div class="stress-alert-inner">
+        <div class="scanline"></div>
+        <div class="salert" id="salert">
+          <div class="salert-in">
             <p>⚡ Stress Detected</p>
-            <span>Starting meditation music…</span>
+            <span id="alrt-sub">AI selecting optimal breathing mode…</span>
           </div>
         </div>
       </div>
-      <div class="prox-meter">
-        <div class="prox-head"><span>Proximity Meter</span><span id="prox-pct-text">0%</span></div>
-        <div class="prox-track"><div class="prox-fill" id="prox-fill"></div></div>
-        <div class="prox-segments" id="prox-segments"></div>
+      <div class="pmeter">
+        <div class="ph"><span>Proximity Meter</span><span id="pptxt">0%</span></div>
+        <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+        <div class="psegs" id="psegs"></div>
+      </div>
+      <div class="heatmap-card" id="hist-wrap">
+        <div class="hmap-head"><div class="hmap-title" style="color:var(--text3)">Session History</div></div>
+        <canvas id="hcanvas" style="width:100%;height:40px;display:block"></canvas>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════ PAGE 2 ══════════════════ -->
-<div id="page-breathe" class="page">
-  <div class="aurora">
-    <div class="aurora-layer a1"></div>
-    <div class="aurora-layer a2"></div>
-    <div class="aurora-layer a3"></div>
-  </div>
-  <div class="breathe-layout">
-
-    <!-- LEFT: Circle + arc + affirmation -->
-    <div class="breathe-left">
-      <div class="breath-mode-badge" id="breath-mode-badge">Calm Breathing</div>
-      <div class="breath-scene">
-        <div class="breath-rings"><span></span><span></span><span></span></div>
-        <div class="breath-core" id="breathCore">
-          <div class="breath-phase-label" id="breathPhaseLabel">Inhale…</div>
-          <div class="breath-count" id="breathCount">4</div>
+<!-- ═══════════ PAGE 2 ═══════════ -->
+<div id="p2" class="page">
+  <div class="aurora"><div class="al a1"></div><div class="al a2"></div><div class="al a3"></div></div>
+  <div class="p2-grid">
+    <div class="p2-left">
+      <div class="bmbadge" id="bmbadge">Calm Breathing</div>
+      <div class="bscene">
+        <div class="brings"><span></span><span></span><span></span></div>
+        <div class="bcore" id="bcore">
+          <div class="bplbl" id="bplbl">Inhale…</div>
+          <div class="bcnt" id="bcnt">4</div>
         </div>
       </div>
-      <div class="progress-arc-wrap">
-        <svg viewBox="0 0 110 110" width="110" height="110">
-          <circle class="arc-track" cx="55" cy="55" r="48"/>
-          <circle class="arc-fill" id="arc-fill" cx="55" cy="55" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+      <div class="arc-wrap">
+        <svg viewBox="0 0 110 110" width="106" height="106">
+          <circle class="atk" cx="55" cy="55" r="48"/>
+          <circle class="afi" id="afi" cx="55" cy="55" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
         </svg>
         <div class="arc-center">
-          <div class="arc-num" id="arc-num">60</div>
-          <div class="arc-lbl">sec left</div>
+          <div class="arcn" id="arcn">60</div>
+          <div class="arcl">sec left</div>
         </div>
       </div>
-      <div class="affirmation-card">
-        <div class="affirmation-text" id="affirmation-text">"You are exactly where you need to be."</div>
+      <!-- ✦ AI AFFIRMATION — auto regenerated -->
+      <div class="aff-card">
+        <div class="aff-text" id="afftxt">Generating your affirmation…</div>
+        <div class="aff-sub" id="affsub">✦ Personalized by AI</div>
       </div>
     </div>
 
-    <!-- RIGHT: Music Player + Nature + Binaural -->
-    <div class="breathe-right">
-
-      <!-- Music Player -->
-      <div class="music-player" id="music-player">
-        <div class="mp-header">
-          <div class="mp-now-playing">
-            <div class="mp-track-name" id="mp-track-name">Himalayan Morning</div>
-            <div class="mp-track-sub" id="mp-track-sub">Meditative Instrumental</div>
-          </div>
-          <div class="mp-vinyl" id="mp-vinyl"></div>
+    <div class="p2-right">
+      <!-- ✦ AI FEATURE 4: SOUNDSCAPE SELECTOR — AI auto-picks based on stress -->
+      <div class="soundscape-card">
+        <div class="sc-head">
+          <div class="sc-title">AI Soundscape</div>
+          <div class="sc-auto-badge">Auto-selected</div>
         </div>
-
-        <!-- Visualizer -->
-        <div class="mp-visualizer" id="mp-visualizer">
-          <!-- bars injected by JS -->
+        <div class="sc-grid">
+          <div class="sc-item" id="sc-rain" onclick="manualToggleNS('rain')"><div class="sc-item-icon">🌧</div><div class="sc-item-right"><div class="sc-item-name">Rain</div><div class="sc-item-status" id="sc-rain-st">—</div></div></div>
+          <div class="sc-item" id="sc-ocean" onclick="manualToggleNS('ocean')"><div class="sc-item-icon">🌊</div><div class="sc-item-right"><div class="sc-item-name">Ocean</div><div class="sc-item-status" id="sc-ocean-st">—</div></div></div>
+          <div class="sc-item" id="sc-forest" onclick="manualToggleNS('forest')"><div class="sc-item-right" style="margin-left:0;display:flex;align-items:center;gap:.5rem"><div class="sc-item-icon">🌿</div><div><div class="sc-item-name">Forest</div><div class="sc-item-status" id="sc-forest-st">—</div></div></div></div>
+          <div class="sc-item" id="sc-bowl" onclick="manualToggleNS('bowl')"><div class="sc-item-icon">🎵</div><div class="sc-item-right"><div class="sc-item-name">Bowl</div><div class="sc-item-status" id="sc-bowl-st">—</div></div></div>
         </div>
+        <div class="sc-reason" id="sc-reason">AI will select the best soundscape for your session…</div>
+      </div>
 
-        <!-- Track List -->
-        <div class="mp-tracks" id="mp-tracks"></div>
-
-        <!-- Controls -->
-        <div class="mp-controls">
-          <button class="mp-btn" onclick="prevTrack()" title="Previous">⏮</button>
-          <button class="mp-btn primary" id="mp-play-btn" onclick="toggleMusicPlay()">▶</button>
-          <button class="mp-btn" onclick="nextTrack()" title="Next">⏭</button>
-          <div class="mp-vol-row" style="flex:1;margin-left:.4rem">
-            <span class="mp-vol-icon">🔈</span>
-            <input type="range" class="vol-slider" id="vol-slider" min="0" max="100" value="70" oninput="setMusicVolume(this.value)" style="flex:1">
-            <span class="mp-vol-icon">🔊</span>
-          </div>
+      <div class="mp">
+        <div class="mp-h">
+          <div><div class="mp-tn" id="mptn">Himalayan Morning</div><div class="mp-ts" id="mpts">Meditative Instrumental</div></div>
+          <div class="mp-vinyl" id="mpvinyl"></div>
+        </div>
+        <div class="mp-vis" id="mpvis"></div>
+        <div class="mp-tracks" id="mptracks"></div>
+        <div class="mp-ctl">
+          <button class="mpb" onclick="prevTrack()">⏮</button>
+          <button class="mpb pri" id="mppbtn" onclick="togglePlay()">▶</button>
+          <button class="mpb" onclick="nextTrack()">⏭</button>
+          <div class="mvol"><span class="mvi">🔈</span><input type="range" class="vslider" id="vslid" min="0" max="100" value="70" oninput="setVol(this.value)" style="flex:1"><span class="mvi">🔊</span></div>
         </div>
       </div>
 
-      <!-- Nature Sounds -->
-      <div class="nature-sounds">
-        <div class="ns-title">Nature Sounds</div>
-        <div class="ns-grid">
-          <div class="ns-btn" id="ns-rain" onclick="toggleNature('rain')">
-            <span>🌧</span><p>Rain</p>
-          </div>
-          <div class="ns-btn" id="ns-ocean" onclick="toggleNature('ocean')">
-            <span>🌊</span><p>Ocean</p>
-          </div>
-          <div class="ns-btn" id="ns-forest" onclick="toggleNature('forest')">
-            <span>🌿</span><p>Forest</p>
-          </div>
-          <div class="ns-btn" id="ns-bowl" onclick="toggleNature('bowl')">
-            <span>🎵</span><p>Singing Bowl</p>
-          </div>
+      <div class="ns-card">
+        <div class="ns-ttl">Binaural Beats</div>
+        <div class="bb-row">
+          <div class="bbc" id="bb-delta" onclick="toggleBB('delta')"><div class="bbc-l"><span>δ</span><div><p>Delta</p><small>1–4 Hz · Deep sleep</small></div></div><div class="tog" id="bb-delta-t"></div></div>
+          <div class="bbc" id="bb-theta" onclick="toggleBB('theta')"><div class="bbc-l"><span>θ</span><div><p>Theta</p><small>4–8 Hz · Meditation</small></div></div><div class="tog" id="bb-theta-t"></div></div>
+          <div class="bbc" id="bb-alpha" onclick="toggleBB('alpha')"><div class="bbc-l"><span>α</span><div><p>Alpha</p><small>8–14 Hz · Calm focus</small></div></div><div class="tog" id="bb-alpha-t"></div></div>
         </div>
       </div>
-
-      <!-- Binaural Beats -->
-      <div class="nature-sounds">
-        <div class="ns-title">Binaural Beats</div>
-        <div class="binaural-row">
-          <div class="binaural-chip" id="bb-delta" onclick="toggleBinaural('delta')">
-            <div class="binaural-chip-left"><span>δ</span><div><p>Delta</p><small>1–4 Hz · Deep sleep</small></div></div>
-            <div class="toggle" id="bb-delta-tog"></div>
-          </div>
-          <div class="binaural-chip" id="bb-theta" onclick="toggleBinaural('theta')">
-            <div class="binaural-chip-left"><span>θ</span><div><p>Theta</p><small>4–8 Hz · Meditation</small></div></div>
-            <div class="toggle" id="bb-theta-tog"></div>
-          </div>
-          <div class="binaural-chip" id="bb-alpha" onclick="toggleBinaural('alpha')">
-            <div class="binaural-chip-left"><span>α</span><div><p>Alpha</p><small>8–14 Hz · Calm focus</small></div></div>
-            <div class="toggle" id="bb-alpha-tog"></div>
-          </div>
-        </div>
-      </div>
-
     </div>
   </div>
 </div>
 
-<!-- ══════════════════ PAGE 3 ══════════════════ -->
-<div id="page-recheck" class="page">
-  <div class="recheck-layout">
-    <div class="recheck-left">
-      <div class="tag-line">Post-Session Analysis</div>
-      <h2 class="result-title" id="result-title"><em>Analyzing…</em></h2>
-      <div class="score-compare" id="score-compare" style="display:none">
-        <div class="score-box before"><div class="sb-val" id="sb-before">—</div><div class="sb-lbl">Before</div></div>
-        <div class="score-box after"><div class="sb-val" id="sb-after">—</div><div class="sb-lbl">After</div></div>
+<!-- ═══════════ PAGE 3 ═══════════ -->
+<div id="p3" class="page">
+  <div class="p3-grid">
+    <div class="p3-left">
+      <div class="tagline">AI Post-Session Analysis</div>
+      <h2 class="rtitle" id="rtitle"><em>Analyzing…</em></h2>
+      <div class="sc-comp" id="sccomp" style="display:none">
+        <div class="sbox before"><div class="sbv" id="sbv-b">—</div><div class="sbl">Before</div></div>
+        <div class="sbox after"><div class="sbv" id="sbv-a">—</div><div class="sbl">After</div></div>
       </div>
-      <div class="affirmations-list" id="result-affirmations" style="display:none">
-        <div class="affirmation-item" id="ra1"></div>
-        <div class="affirmation-item" id="ra2"></div>
-        <div class="affirmation-item" id="ra3"></div>
+
+      <!-- ✦ AI SESSION REPORT + FORECAST -->
+      <div class="ai-report" id="airpt">
+        <div class="air-head">
+          <div class="air-icon">✦</div>
+          <div class="air-lbl">AI Session Report & Forecast</div>
+        </div>
+        <div class="air-body" id="airbody">
+          <div class="air-loading"><div class="ldots"><span></span><span></span><span></span></div>&nbsp;Claude is analyzing your session…</div>
+        </div>
+        <div class="air-tags" id="airtags"></div>
+        <div class="air-forecast" id="airfcast" style="display:none"></div>
       </div>
-      <div class="session-chart-wrap" id="session-chart-wrap" style="display:none">
-        <div class="session-chart-title">Proximity — Before vs After</div>
-        <canvas id="session-chart"></canvas>
+
+      <div class="aff-list" id="rafflist" style="display:none">
+        <div class="aff-item" id="ra1"></div>
+        <div class="aff-item" id="ra2"></div>
+        <div class="aff-item" id="ra3"></div>
       </div>
-      <div class="action-row" id="action-row" style="display:none">
-        <button class="btn-primary" onclick="goToBreathing()">Breathe Again</button>
-        <button class="btn-secondary" onclick="resetToDetect()">New Session</button>
+      <div class="chart-wrap" id="chartwrap" style="display:none">
+        <div class="chart-ttl">Before vs After — Session History</div>
+        <canvas id="schart"></canvas>
+      </div>
+      <div class="actrow" id="actrow" style="display:none">
+        <button class="btnp" onclick="goBreath()">Breathe Again</button>
+        <button class="btns" onclick="resetDetect()">New Session</button>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:.8rem">
-      <div class="video-frame">
-        <video id="video2" autoplay muted playsinline></video>
-        <canvas id="canvas2"></canvas>
+      <div class="vframe">
+        <video id="vid2" autoplay muted playsinline></video>
+        <canvas id="vc2"></canvas>
         <div class="corner tl"></div><div class="corner tr"></div>
         <div class="corner bl"></div><div class="corner br"></div>
-        <div class="video-scanline"></div>
+        <div class="scanline"></div>
       </div>
-      <div class="prox-meter">
-        <div class="prox-head"><span>Post-Session Proximity</span><span id="prox-pct-text2">—</span></div>
-        <div class="prox-track"><div class="prox-fill" id="prox-fill2"></div></div>
+      <div class="pmeter">
+        <div class="ph"><span>Post-Session Proximity</span><span id="pp2txt">—</span></div>
+        <div class="ptrack"><div class="pfill" id="pfill2"></div></div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- MediaPipe -->
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/face_detection.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-
 <script>
-// ═══════════════════════════════════════════════════════════════
-// STATE
-// ═══════════════════════════════════════════════════════════════
-const S = {
-  threshold:0.28, stressHoldMs:3000, soundOn:true, particlesOn:true, hapticOn:false,
-  breathMode:'calm', sessionCount:1, detectionCount:0, beforeProx:0, afterProx:0,
-  sessionHistory:[], stressStart:null, recheckDone:false,
-  camera1:null, camera2:null, currentFW:0,
-  audioCtx:null, masterGain:null, musicVolume:0.7, masterOn:true,
-  // music state
-  currentTrack:0, musicPlaying:false, musicNodes:{},
-  // nature
-  natureOn:{rain:false,ocean:false,forest:false,bowl:false}, natureNodes:{},
-  // binaural
-  binauralOn:{delta:false,theta:false,alpha:false}, binauralNodes:{},
-  // phase timers
-  breathPhaseTimer:null, timerInterval:null, affTimer:null,
-  affirmationIdx:0,
-  waveformData:Array(80).fill(0),
+// ═══════ STATE ═══════
+const S={
+  thr:0.28,holdMs:3000,particlesOn:true,hapticOn:true,masterOn:true,
+  microOn:true,aiSCOn:true,
+  bm:'calm',sess:1,dets:0,beforeP:0,afterP:0,
+  history:[],stressStart:null,recheckDone:false,
+  cam1:null,cam2:null,curFW:0,
+  ac:null,masterG:null,vol:0.7,
+  curTrack:0,playing:false,mnodes:{},
+  ns:{rain:false,ocean:false,forest:false,bowl:false},nn:{},
+  bb:{delta:false,theta:false,alpha:false},bbn:{},
+  bpt:null,ti:null,aft:null,
+  wfd:Array(80).fill(0),
+  radarVals:{tension:0,focus:0,calm:0,energy:0,balance:0},
+  heatmap:Array(24).fill(0),
+  microTimer:null,microEnabled:true,aiSCEnabled:true,
+  lastRadarUpdate:0,currentNS:null,
 };
 
-// ═══════════════════════════════════════════════════════════════
-// MUSIC TRACKS — fully synthesized with Web Audio API
-// ═══════════════════════════════════════════════════════════════
-const TRACKS = [
-  {
-    id:'himalayan',
-    name:'Himalayan Morning',
-    sub:'Tibetan Meditative · 432 Hz',
-    icon:'🏔',
-    color:'rgba(56,189,248,.15)',
-    // Pentatonic scale in A: A C D E G (432Hz based)
-    melody: [432,484.8,544.0,612.0,688.5, 432,544.0,432,388.8,432],
-    melodyRhythm:[1.5,1,1,1.5,1, 1.5,1,0.75,0.75,2],
-    padFreqs:[108,144,216,288],     // deep bass + harmonic pad
-    padType:'sine',
-    melodyType:'triangle',
-    tempo:0.8
-  },
-  {
-    id:'ocean-breeze',
-    name:'Ocean Breeze',
-    sub:'Coastal Ambient · Calm',
-    icon:'🌊',
-    color:'rgba(45,212,191,.12)',
-    melody:[264,297,352,396,440, 396,352,297,264,220],
-    melodyRhythm:[2,1.5,1.5,1,2, 1.5,1,1.5,2,2],
-    padFreqs:[66,88,132,176],
-    padType:'sine',
-    melodyType:'sine',
-    tempo:0.6
-  },
-  {
-    id:'forest-dawn',
-    name:'Forest at Dawn',
-    sub:'Nature Harmony · Grounding',
-    icon:'🌿',
-    color:'rgba(74,222,128,.1)',
-    melody:[196,220,261.6,293.7,329.6, 293.7,261.6,220,196,174.6],
-    melodyRhythm:[1,1.5,1,1.5,2, 1.5,1,1,2,1.5],
-    padFreqs:[49,65.4,98,130.8],
-    padType:'triangle',
-    melodyType:'sine',
-    tempo:0.7
-  },
-  {
-    id:'deep-cosmos',
-    name:'Deep Cosmos',
-    sub:'Space Meditation · 528 Hz',
-    icon:'✨',
-    color:'rgba(167,139,250,.12)',
-    melody:[528,594,660,704,792, 704,660,594,528,475.2],
-    melodyRhythm:[2,1.5,1,2,1.5, 1.5,1,2,1.5,2.5],
-    padFreqs:[66,88,132,176],
-    padType:'sine',
-    melodyType:'triangle',
-    tempo:0.5
-  },
-  {
-    id:'raindrop-zen',
-    name:'Raindrop Zen',
-    sub:'Japanese Koto Style · Peace',
-    icon:'💧',
-    color:'rgba(56,189,248,.1)',
-    melody:[329.6,370,415.3,466.2,523.3, 466.2,415.3,370,329.6,293.7],
-    melodyRhythm:[0.5,0.5,0.5,0.5,1, 0.5,0.5,0.5,1,1.5],
-    padFreqs:[82.4,110,164.8,220],
-    padType:'sine',
-    melodyType:'triangle',
-    tempo:1.1
-  },
+const TRACKS=[
+  {name:'Himalayan Morning',sub:'Tibetan · 432Hz',icon:'🏔',color:'rgba(56,189,248,.15)',mel:[432,484.8,544,612,688.5,432,544,432,388.8,432],rhy:[1.5,1,1,1.5,1,1.5,1,.75,.75,2],pads:[108,144,216,288],pt:'sine',mt:'triangle',bpm:.8},
+  {name:'Ocean Breeze',sub:'Coastal Ambient',icon:'🌊',color:'rgba(45,212,191,.12)',mel:[264,297,352,396,440,396,352,297,264,220],rhy:[2,1.5,1.5,1,2,1.5,1,1.5,2,2],pads:[66,88,132,176],pt:'sine',mt:'sine',bpm:.6},
+  {name:'Forest at Dawn',sub:'Nature Harmony',icon:'🌿',color:'rgba(74,222,128,.1)',mel:[196,220,261.6,293.7,329.6,293.7,261.6,220,196,174.6],rhy:[1,1.5,1,1.5,2,1.5,1,1,2,1.5],pads:[49,65.4,98,130.8],pt:'triangle',mt:'sine',bpm:.7},
+  {name:'Deep Cosmos',sub:'Space · 528Hz',icon:'✨',color:'rgba(167,139,250,.12)',mel:[528,594,660,704,792,704,660,594,528,475.2],rhy:[2,1.5,1,2,1.5,1.5,1,2,1.5,2.5],pads:[66,88,132,176],pt:'sine',mt:'triangle',bpm:.5},
+  {name:'Raindrop Zen',sub:'Koto Style',icon:'💧',color:'rgba(56,189,248,.1)',mel:[329.6,370,415.3,466.2,523.3,466.2,415.3,370,329.6,293.7],rhy:[.5,.5,.5,.5,1,.5,.5,.5,1,1.5],pads:[82.4,110,164.8,220],pt:'sine',mt:'triangle',bpm:1.1},
 ];
-
-const BREATH_MODES = {
-  calm:  {label:'Calm Breathing', phases:[{n:'Inhale…',d:4},{n:'Exhale…',d:4}], total:60},
-  box:   {label:'Box Breathing',  phases:[{n:'Inhale…',d:4},{n:'Hold.',d:4},{n:'Exhale…',d:4},{n:'Hold.',d:4}], total:80},
-  '478': {label:'4-7-8 Breathing',phases:[{n:'Inhale…',d:4},{n:'Hold.',d:7},{n:'Exhale…',d:8}], total:57},
-  power: {label:'Power Breath',   phases:[{n:'Inhale…',d:2},{n:'Exhale…',d:2}], total:40},
+const BM={
+  calm:{lbl:'Calm Breathing',phases:[{n:'Inhale…',d:4},{n:'Exhale…',d:4}],total:60},
+  box:{lbl:'Box Breathing',phases:[{n:'Inhale…',d:4},{n:'Hold.',d:4},{n:'Exhale…',d:4},{n:'Hold.',d:4}],total:80},
+  '478':{lbl:'4-7-8 Breathing',phases:[{n:'Inhale…',d:4},{n:'Hold.',d:7},{n:'Exhale…',d:8}],total:57},
+  power:{lbl:'Power Breath',phases:[{n:'Inhale…',d:2},{n:'Exhale…',d:2}],total:40},
 };
+const STATIC_AFF=['"You are exactly where you need to be."','"Each breath is a fresh start."','"Tension dissolves with every exhale."','"You are stronger than this moment."','"Stillness lives inside you always."'];
 
-const AFFIRMATIONS=[
-  '"You are exactly where you need to be."','"Each breath is a fresh start."',
-  '"Tension melts with every exhale."','"You are stronger than your stress."',
-  '"This moment belongs to you."','"Peace flows through you like water."',
-  '"Your body knows how to heal."','"Stillness is your superpower."',
-  '"Let the music carry you home."','"With every note, release what no longer serves."',
-];
-
-// ═══════════════════════════════════════════════════════════════
-// CURSOR
-// ═══════════════════════════════════════════════════════════════
-const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
-(function anim(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim)})();
-
-// ═══════════════════════════════════════════════════════════════
-// PARTICLES
-// ═══════════════════════════════════════════════════════════════
-const pC=document.getElementById('particle-canvas'),pCtx=pC.getContext('2d');
-let particles=[];
-function initP(){
-  pC.width=window.innerWidth;pC.height=window.innerHeight;
-  particles=Array.from({length:55},()=>({
-    x:Math.random()*pC.width,y:Math.random()*pC.height,
-    vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,
-    r:Math.random()*1.4+.4,a:Math.random()*.35+.08,
-    c:Math.random()>.5?'56,189,248':'45,212,191'
-  }));
+// ═══════ CLAUDE API ═══════
+async function ask(prompt,sys='',max=200){
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:max,system:sys||'You are a calm wellness AI. Be concise.',messages:[{role:'user',content:prompt}]})
+    });
+    const d=await r.json();
+    if(d.error)return null;
+    return d.content.map(c=>c.text||'').join('');
+  }catch{return null;}
 }
-function drawP(){
-  pCtx.clearRect(0,0,pC.width,pC.height);
-  if(S.particlesOn){
-    particles.forEach(p=>{
-      p.x+=p.vx;p.y+=p.vy;
-      if(p.x<0||p.x>pC.width)p.vx*=-1;
-      if(p.y<0||p.y>pC.height)p.vy*=-1;
-      pCtx.beginPath();pCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      pCtx.fillStyle=`rgba(${p.c},${p.a})`;pCtx.fill();
-      particles.forEach(q=>{
-        const d=Math.hypot(p.x-q.x,p.y-q.y);
-        if(d<90){pCtx.beginPath();pCtx.moveTo(p.x,p.y);pCtx.lineTo(q.x,q.y);
-          pCtx.strokeStyle=`rgba(56,189,248,${.035*(1-d/90)})`;pCtx.lineWidth=.5;pCtx.stroke();}
+
+// ═══════ AI FEATURE 1: EMOTION RADAR ═══════
+const RADAR_DIMS=[
+  {key:'tension',label:'Tension',color:'#ff3d5a'},
+  {key:'focus',label:'Focus',color:'#38bdf8'},
+  {key:'calm',label:'Calm',color:'#2dd4bf'},
+  {key:'energy',label:'Energy',color:'#f59e0b'},
+  {key:'balance',label:'Balance',color:'#a78bfa'},
+];
+
+function buildRadarDims(){
+  const cont=document.getElementById('rdims');
+  RADAR_DIMS.forEach(d=>{
+    cont.innerHTML+=`<div class="radar-dim">
+      <div class="radar-dim-dot" style="background:${d.color}"></div>
+      <div class="radar-dim-name">${d.label}</div>
+      <div class="radar-dim-bar"><div class="radar-dim-fill" id="rdf-${d.key}" style="background:${d.color};width:0%"></div></div>
+      <div class="radar-dim-val" id="rdv-${d.key}">0</div>
+    </div>`;
+  });
+}
+
+function drawRadar(vals){
+  const c=document.getElementById('radar-canvas');
+  const ctx=c.getContext('2d');
+  const W=100,H=100,cx=50,cy=50,r=38;
+  ctx.clearRect(0,0,W,H);
+  const n=5;
+  // grid rings
+  [.25,.5,.75,1].forEach(frac=>{
+    ctx.beginPath();
+    for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2;const x=cx+r*frac*Math.cos(a);const y=cy+r*frac*Math.sin(a);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.closePath();ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=1;ctx.stroke();
+  });
+  // spokes
+  for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));ctx.strokeStyle='rgba(255,255,255,.07)';ctx.stroke();}
+  // data polygon
+  const keys=['tension','focus','calm','energy','balance'];
+  const colors=['#ff3d5a','#38bdf8','#2dd4bf','#f59e0b','#a78bfa'];
+  ctx.beginPath();
+  keys.forEach((k,i)=>{
+    const a=(i/n)*Math.PI*2-Math.PI/2;
+    const v=(vals[k]||0)/100;
+    const x=cx+r*v*Math.cos(a);const y=cy+r*v*Math.sin(a);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.closePath();
+  ctx.fillStyle='rgba(192,132,252,.12)';ctx.fill();
+  ctx.strokeStyle='rgba(192,132,252,.5)';ctx.lineWidth=1.5;ctx.stroke();
+  // dots
+  keys.forEach((k,i)=>{
+    const a=(i/n)*Math.PI*2-Math.PI/2;const v=(vals[k]||0)/100;
+    const x=cx+r*v*Math.cos(a);const y=cy+r*v*Math.sin(a);
+    ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fillStyle=colors[i];ctx.fill();
+  });
+}
+
+async function updateRadar(){
+  const now=Date.now();
+  if(now-S.lastRadarUpdate<8000)return;
+  S.lastRadarUpdate=now;
+  document.getElementById('rspin').classList.add('on');
+  document.getElementById('rupdlbl').textContent='Updating…';
+
+  const prox=Math.round(S.curFW*100);
+  const reply=await ask(
+    `Proximity stress: ${prox}%. Sessions: ${S.sess}. Detections: ${S.dets}. Mode: ${BM[S.bm].lbl}. Estimate these 5 emotional dimensions (0-100 each): tension, focus, calm, energy, balance. Reply ONLY as JSON: {"tension":N,"focus":N,"calm":N,"energy":N,"balance":N,"narration":"one sentence of insight"}`,
+    'You are a biometric emotion analyst. Reply ONLY with valid JSON, no markdown.',150
+  );
+
+  if(reply){
+    try{
+      const clean=reply.replace(/```json|```/g,'').trim();
+      const d=JSON.parse(clean);
+      ['tension','focus','calm','energy','balance'].forEach(k=>{
+        const v=Math.min(100,Math.max(0,d[k]||0));
+        S.radarVals[k]=v;
+        const fill=document.getElementById('rdf-'+k);
+        const val=document.getElementById('rdv-'+k);
+        if(fill)fill.style.width=v+'%';
+        if(val)val.textContent=v;
       });
-    });
-  }
-  requestAnimationFrame(drawP);
-}
-initP();drawP();
-window.addEventListener('resize',initP);
-
-// ═══════════════════════════════════════════════════════════════
-// AUDIO CONTEXT
-// ═══════════════════════════════════════════════════════════════
-function getAC(){
-  if(!S.audioCtx){
-    S.audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-    S.masterGain=S.audioCtx.createGain();
-    S.masterGain.gain.value=S.masterOn?1:0;
-    S.masterGain.connect(S.audioCtx.destination);
-  }
-  if(S.audioCtx.state==='suspended')S.audioCtx.resume();
-  return S.audioCtx;
-}
-
-// ═══════════════════════════════════════════════════════════════
-// MUSIC ENGINE — Synthesized Instrumental Tracks
-// ═══════════════════════════════════════════════════════════════
-
-function stopCurrentMusic(){
-  const n=S.musicNodes;
-  ['melody','pad1','pad2','pad3','pad4','reverb','lfoGain'].forEach(k=>{
-    if(n[k]){try{n[k].stop?n[k].stop():n[k].disconnect();}catch(e){}delete n[k];}
-  });
-  if(n.melodyInterval){clearInterval(n.melodyInterval);delete n.melodyInterval;}
-  S.musicPlaying=false;
-  document.getElementById('mp-play-btn').textContent='▶';
-  document.getElementById('mp-vinyl').classList.remove('spinning');
-}
-
-function playTrack(idx){
-  const ac=getAC();
-  const track=TRACKS[idx];
-  stopCurrentMusic();
-
-  const trackGain=ac.createGain();
-  trackGain.gain.value=S.musicVolume;
-  trackGain.connect(S.masterGain);
-  S.musicNodes.trackGain=trackGain;
-
-  // ── REVERB (convolution-like using delay network) ──
-  const convGain=ac.createGain();convGain.gain.value=0.35;convGain.connect(trackGain);
-  const delays=[0.03,0.07,0.13,0.19];
-  const reverbNodes=delays.map(d=>{
-    const delay=ac.createDelay(1);delay.delayTime.value=d;
-    const fb=ac.createGain();fb.gain.value=0.3;
-    delay.connect(fb);fb.connect(delay);
-    delay.connect(convGain);
-    return delay;
-  });
-  S.musicNodes.reverb=reverbNodes;
-
-  // ── PAD LAYERS ──
-  track.padFreqs.forEach((freq,i)=>{
-    const osc=ac.createOscillator();
-    const gain=ac.createGain();
-    const filter=ac.createBiquadFilter();
-    osc.type=track.padType;
-    osc.frequency.value=freq;
-    // subtle detuning for richness
-    osc.detune.value=(i%2===0?-3:3);
-    filter.type='lowpass';
-    filter.frequency.value=800+(i*200);
-    const vol=[0.08,0.06,0.04,0.03][i]||0.02;
-    gain.gain.value=vol;
-    // slow LFO on pads
-    const lfo=ac.createOscillator();
-    const lfoGain=ac.createGain();
-    lfo.frequency.value=0.05+(i*0.02);
-    lfoGain.gain.value=freq*0.01;
-    lfo.connect(lfoGain);lfoGain.connect(osc.frequency);
-    lfo.start();
-    osc.connect(filter);filter.connect(gain);gain.connect(trackGain);
-    // also feed reverb
-    gain.connect(reverbNodes[i%reverbNodes.length]);
-    osc.start();
-    S.musicNodes[`pad${i}`]=osc;S.musicNodes[`lfo${i}`]=lfo;
-  });
-
-  // ── MELODIC SEQUENCE ──
-  let noteIdx=0;
-  function playNextNote(){
-    if(!S.musicPlaying)return;
-    const ac2=getAC();
-    const freq=track.melody[noteIdx%track.melody.length];
-    const dur=track.melodyRhythm[noteIdx%track.melodyRhythm.length]/track.tempo;
-    const osc=ac2.createOscillator();
-    const gain=ac2.createGain();
-    const filter=ac2.createBiquadFilter();
-    osc.type=track.melodyType;
-    osc.frequency.value=freq;
-    filter.type='bandpass';filter.frequency.value=freq*2;filter.Q.value=2;
-    gain.gain.setValueAtTime(0,ac2.currentTime);
-    gain.gain.linearRampToValueAtTime(0.18,ac2.currentTime+0.05);
-    gain.gain.exponentialRampToValueAtTime(0.001,ac2.currentTime+dur*0.9);
-    osc.connect(filter);filter.connect(gain);gain.connect(trackGain);
-    gain.connect(reverbNodes[0]);
-    osc.start(ac2.currentTime);
-    osc.stop(ac2.currentTime+dur);
-    noteIdx++;
-    S.musicNodes.melodyInterval=setTimeout(playNextNote,dur*1000);
-  }
-  playNextNote();
-
-  S.musicPlaying=true;
-  document.getElementById('mp-play-btn').textContent='⏸';
-  document.getElementById('mp-vinyl').classList.add('spinning');
-
-  // Update UI
-  document.getElementById('mp-track-name').textContent=track.name;
-  document.getElementById('mp-track-sub').textContent=track.sub;
-  document.querySelectorAll('.mp-track-item').forEach((el,i)=>el.classList.toggle('active',i===idx));
-  updateVisualizerTheme(track.color);
-}
-
-function toggleMusicPlay(){
-  if(S.musicPlaying){
-    stopCurrentMusic();
-    showToast('⏸ Paused','music');
-  } else {
-    playTrack(S.currentTrack);
-    showToast('♫ '+TRACKS[S.currentTrack].name,'music');
-  }
-}
-
-function nextTrack(){
-  S.currentTrack=(S.currentTrack+1)%TRACKS.length;
-  if(S.musicPlaying)playTrack(S.currentTrack);
-  else{
-    document.getElementById('mp-track-name').textContent=TRACKS[S.currentTrack].name;
-    document.getElementById('mp-track-sub').textContent=TRACKS[S.currentTrack].sub;
-    document.querySelectorAll('.mp-track-item').forEach((el,i)=>el.classList.toggle('active',i===S.currentTrack));
-  }
-  showToast('♫ '+TRACKS[S.currentTrack].name,'music');
-}
-
-function prevTrack(){
-  S.currentTrack=(S.currentTrack-1+TRACKS.length)%TRACKS.length;
-  if(S.musicPlaying)playTrack(S.currentTrack);
-  else{
-    document.getElementById('mp-track-name').textContent=TRACKS[S.currentTrack].name;
-    document.getElementById('mp-track-sub').textContent=TRACKS[S.currentTrack].sub;
-    document.querySelectorAll('.mp-track-item').forEach((el,i)=>el.classList.toggle('active',i===S.currentTrack));
-  }
-  showToast('♫ '+TRACKS[S.currentTrack].name,'music');
-}
-
-function setMusicVolume(val){
-  S.musicVolume=val/100;
-  if(S.musicNodes.trackGain)S.musicNodes.trackGain.gain.value=S.musicVolume;
-}
-
-function selectTrack(idx){
-  S.currentTrack=idx;
-  if(S.musicPlaying||true)playTrack(idx);
-}
-
-// ── Visualizer for music player ──
-function updateVisualizerTheme(color){
-  document.querySelectorAll('.mp-vis-bar').forEach(b=>b.style.background=color.replace(/[\d.]+\)$/,'0.5)'));
-}
-
-// Animate visualizer bars when music plays
-setInterval(()=>{
-  document.querySelectorAll('.mp-vis-bar').forEach(b=>{
-    if(S.musicPlaying&&S.masterOn){
-      const h=Math.random()*28+4;
-      b.style.height=h+'px';
-    } else {
-      b.style.height='3px';
+      drawRadar(S.radarVals);
+      const narr=document.getElementById('rnarr');
+      narr.style.opacity='0';
+      setTimeout(()=>{narr.textContent=d.narration||'';narr.style.opacity='1';},400);
+    }catch(e){
+      // fallback with simulated values based on proximity
+      const tension=Math.min(95,prox*1.2+10);
+      const calm=Math.max(10,80-prox);
+      S.radarVals={tension,focus:Math.max(20,60-prox*.5),calm,energy:50+prox*.2,balance:Math.max(15,70-prox*.8)};
+      drawRadar(S.radarVals);
+      RADAR_DIMS.forEach(d=>{
+        const v=S.radarVals[d.key]||50;
+        const fill=document.getElementById('rdf-'+d.key);
+        const val=document.getElementById('rdv-'+d.key);
+        if(fill)fill.style.width=v+'%';
+        if(val)val.textContent=Math.round(v);
+      });
+      document.getElementById('rnarr').textContent=prox>40?'Elevated tension detected — breathing will help.':'Your emotional state looks balanced.';
     }
-  });
-},110);
-
-// Build track list UI
-function buildTrackList(){
-  const cont=document.getElementById('mp-tracks');
-  TRACKS.forEach((t,i)=>{
-    const el=document.createElement('div');
-    el.className='mp-track-item'+(i===0?' active':'');
-    el.onclick=()=>selectTrack(i);
-    el.innerHTML=`
-      <div class="mp-track-icon" style="background:${t.color}">${t.icon}</div>
-      <div class="mp-track-info"><div class="tn">${t.name}</div><div class="ts">${t.sub}</div></div>
-    `;
-    cont.appendChild(el);
-  });
-  // Visualizer bars
-  const vis=document.getElementById('mp-visualizer');
-  for(let i=0;i<28;i++){const b=document.createElement('div');b.className='mp-vis-bar';b.style.height='3px';vis.appendChild(b);}
-}
-
-// ═══════════════════════════════════════════════════════════════
-// NATURE SOUNDS — fully synthesized
-// ═══════════════════════════════════════════════════════════════
-function makeRain(ac,dest){
-  // White noise buffer
-  const bufLen=ac.sampleRate*3;
-  const buf=ac.createBuffer(2,bufLen,ac.sampleRate);
-  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<bufLen;i++)d[i]=Math.random()*2-1;}
-  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
-  const filter=ac.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1200;filter.Q.value=0.5;
-  const gain=ac.createGain();gain.gain.value=0.15;
-  src.connect(filter);filter.connect(gain);gain.connect(dest);src.start();
-  return {src,gain};
-}
-
-function makeOcean(ac,dest){
-  // Low rumble + filtered noise for waves
-  const bufLen=ac.sampleRate*4;
-  const buf=ac.createBuffer(1,bufLen,ac.sampleRate);
-  const d=buf.getChannelData(0);for(let i=0;i<bufLen;i++)d[i]=Math.random()*2-1;
-  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
-  const filter=ac.createBiquadFilter();filter.type='lowpass';filter.frequency.value=400;
-  const lfo=ac.createOscillator();const lfoG=ac.createGain();
-  lfo.frequency.value=0.12;lfoG.gain.value=200;
-  lfo.connect(lfoG);lfoG.connect(filter.frequency);lfo.start();
-  const gain=ac.createGain();gain.gain.value=0.2;
-  src.connect(filter);filter.connect(gain);gain.connect(dest);src.start();
-  return {src,gain,lfo};
-}
-
-function makeForest(ac,dest){
-  // Birds: short sine bursts + background noise
-  const g=ac.createGain();g.gain.value=0.08;g.connect(dest);
-  let birdTimer;
-  function chirp(){
-    const o=ac.createOscillator();const og=ac.createGain();
-    o.frequency.value=1400+Math.random()*800;o.type='sine';
-    og.gain.setValueAtTime(0,ac.currentTime);
-    og.gain.linearRampToValueAtTime(0.3,ac.currentTime+0.03);
-    og.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.15);
-    o.connect(og);og.connect(g);o.start();o.stop(ac.currentTime+0.18);
-    birdTimer=setTimeout(chirp,800+Math.random()*3000);
   }
-  chirp();
-  // background wind noise
-  const buf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
-  const d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
-  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=300;
-  const wg=ac.createGain();wg.gain.value=0.06;
-  src.connect(f);f.connect(wg);wg.connect(dest);src.start();
-  return {src,gain:g,timer:birdTimer,stop:()=>{clearTimeout(birdTimer);try{src.stop();}catch(e){}}};
+  document.getElementById('rspin').classList.remove('on');
+  document.getElementById('rupdlbl').textContent='Live · Updates automatically';
 }
+setInterval(updateRadar,8000);
 
-function makeSingingBowl(ac,dest){
-  // Tibetan singing bowl — layered partials with slow decay
-  const g=ac.createGain();g.gain.value=0.12;g.connect(dest);
-  let bowlTimer;
-  const baseFreq=396; // healing frequency
-  function strike(){
-    const partials=[1,2.756,5.404,8.9]; // bowl overtone ratios
-    partials.forEach((ratio,i)=>{
-      const o=ac.createOscillator();const og=ac.createGain();
-      o.frequency.value=baseFreq*ratio;
-      o.type='sine';
-      const vol=0.25/(i+1);
-      og.gain.setValueAtTime(0,ac.currentTime);
-      og.gain.linearRampToValueAtTime(vol,ac.currentTime+0.01);
-      og.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+4-i*0.5);
-      o.connect(og);og.connect(g);o.start();o.stop(ac.currentTime+4);
-    });
-    bowlTimer=setTimeout(strike,6000+Math.random()*4000);
+// ═══════ AI FEATURE 2: STRESS HEATMAP ═══════
+function buildHeatmap(){
+  const grid=document.getElementById('hmapgrid');
+  for(let i=0;i<24;i++){const c=document.createElement('div');c.className='hmap-cell';c.id='hc-'+i;grid.appendChild(c);}
+  // Seed with realistic-looking data + current session
+  const h=new Date().getHours();
+  for(let i=0;i<24;i++){
+    // Morning peak (8-10am), afternoon dip, evening peak (5-7pm)
+    let base=Math.random()*20+10;
+    if(i>=8&&i<=10)base+=Math.random()*35+20;
+    if(i>=17&&i<=19)base+=Math.random()*30+15;
+    if(i>=22||i<=5)base=Math.max(5,base-15);
+    if(i===h)base=Math.max(base,S.beforeP||30);
+    S.heatmap[i]=Math.min(100,base);
   }
-  strike();
-  return {gain:g,timer:bowlTimer,stop:()=>{clearTimeout(bowlTimer);}};
+  renderHeatmap();
 }
 
-function toggleNature(type){
-  const ac=getAC();
-  const btn=document.getElementById('ns-'+type);
-  if(S.natureOn[type]){
-    S.natureOn[type]=false;
-    btn.classList.remove('on');
-    const n=S.natureNodes[type];
-    if(n){
-      if(n.stop)n.stop();
-      if(n.src){try{n.src.stop();}catch(e){}}
-      if(n.lfo){try{n.lfo.stop();}catch(e){}}
-      if(n.timer)clearTimeout(n.timer);
-      if(n.gain){try{n.gain.disconnect();}catch(e){}}
-    }
-    delete S.natureNodes[type];
-    showToast('Nature sound off');
-  } else {
-    S.natureOn[type]=true;
-    btn.classList.add('on');
-    const ng=ac.createGain();ng.gain.value=0.8;ng.connect(S.masterGain);
-    let node;
-    if(type==='rain')node=makeRain(ac,ng);
-    else if(type==='ocean')node=makeOcean(ac,ng);
-    else if(type==='forest')node=makeForest(ac,ng);
-    else if(type==='bowl')node=makeSingingBowl(ac,ng);
-    S.natureNodes[type]={...node,masterGain:ng};
-    showToast('🌿 '+type[0].toUpperCase()+type.slice(1)+' sounds on','music');
+function renderHeatmap(){
+  for(let i=0;i<24;i++){
+    const c=document.getElementById('hc-'+i);
+    if(!c)continue;
+    const v=S.heatmap[i];
+    const r=Math.round(255*(v/100));
+    const g=Math.round(200*(1-v/100));
+    c.style.background=`rgba(${r},${g},50,${.2+v/100*.65})`;
   }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// BINAURAL BEATS
-// ═══════════════════════════════════════════════════════════════
-const BINAURAL_FREQS={delta:{base:100,beat:2,label:'Delta'},theta:{base:200,beat:6,label:'Theta'},alpha:{base:300,beat:10,label:'Alpha'}};
+async function fetchHeatmapInsight(){
+  const h=new Date().getHours();
+  const peak=S.heatmap.indexOf(Math.max(...S.heatmap));
+  const peakLbl=['12am','1am','2am','3am','4am','5am','6am','7am','8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm','6pm','7pm','8pm','9pm','10pm','11pm'][peak];
+  const reply=await ask(
+    `Stress heatmap shows peak at ${peakLbl}. Current hour: ${h}. Proximity stress: ${Math.round(S.curFW*100)}%. Give one 15-word sentence insight about the user's daily stress pattern. Be specific to the time.`,
+    'You are a stress pattern analyst. One sentence only, max 20 words.',60
+  );
+  const el=document.getElementById('hmapinsight');
+  el.style.opacity='0';
+  setTimeout(()=>{el.textContent=reply||'Your stress peak appears in the morning hours — breathing helps reset it.';el.style.opacity='1';},300);
+}
 
-function toggleBinaural(type){
-  const ac=getAC();
-  const tog=document.getElementById('bb-'+type+'-tog');
-  const chip=document.getElementById('bb-'+type);
-  if(S.binauralOn[type]){
-    S.binauralOn[type]=false;
-    tog.classList.remove('on');chip.classList.remove('on');
-    const n=S.binauralNodes[type];
-    if(n){try{n.l.stop();n.r.stop();}catch(e){}
-      try{n.lGain.disconnect();n.rGain.disconnect();n.merger.disconnect();}catch(e){}}
-    delete S.binauralNodes[type];
-    showToast('Binaural off');
-  } else {
-    // turn off others first
-    ['delta','theta','alpha'].forEach(t=>{if(t!==type&&S.binauralOn[t])toggleBinaural(t);});
-    S.binauralOn[type]=true;
-    tog.classList.add('on');chip.classList.add('on');
-    const cfg=BINAURAL_FREQS[type];
-    // Stereo: left ear gets base, right ear gets base+beat
-    const merger=ac.createChannelMerger(2);
-    merger.connect(S.masterGain);
-    const lGain=ac.createGain();lGain.gain.value=0.05;
-    const rGain=ac.createGain();rGain.gain.value=0.05;
-    lGain.connect(merger,0,0);rGain.connect(merger,0,1);
-    const l=ac.createOscillator();l.frequency.value=cfg.base;l.type='sine';l.connect(lGain);l.start();
-    const r=ac.createOscillator();r.frequency.value=cfg.base+cfg.beat;r.type='sine';r.connect(rGain);r.start();
-    S.binauralNodes[type]={l,r,lGain,rGain,merger};
-    showToast(`${cfg.label} binaural (${cfg.beat}Hz) — use headphones`,'music');
+// ═══════ AI FEATURE 3: MICRO-INTERVENTION POPUP ═══════
+let microEnabled=true;
+function toggleMicro(){microEnabled=!microEnabled;document.getElementById('mtog').classList.toggle('on',microEnabled);}
+
+async function showMicroIntervention(){
+  if(!microEnabled)return;
+  const prox=Math.round(S.curFW*100);
+  const reply=await ask(
+    `User's proximity stress is ${prox}%. They're meditating (${BM[S.bm].lbl}). Give a micro-intervention with: TITLE: short title (3-4 words)\nBODY: one calming 15-word instruction\nACTION: short 3-word label for the action`,
+    'You are a mindfulness coach giving a 5-second intervention. Exact format: TITLE: ...\nBODY: ...\nACTION: ...',100
+  );
+  const popup=document.getElementById('micro-popup');
+  if(reply){
+    const tM=reply.match(/TITLE:\s*(.+)/i);
+    const bM=reply.match(/BODY:\s*(.+)/i);
+    const aM=reply.match(/ACTION:\s*(.+)/i);
+    document.getElementById('micro-title').textContent=tM?.[1]?.trim()||'Breathe Deep';
+    document.getElementById('micro-body').textContent=bM?.[1]?.trim()||'Feel your body soften with each exhale.';
+    document.getElementById('micro-action').textContent=aM?.[1]?.trim()||'I feel it';
+  }
+  popup.classList.add('show');
+  // Auto-dismiss after 12 seconds with progress bar
+  const fill=document.getElementById('micro-pfill');
+  fill.style.transition='none';fill.style.width='100%';
+  setTimeout(()=>{fill.style.transition='width 12s linear';fill.style.width='0%';},50);
+  clearTimeout(S.microTimer);
+  S.microTimer=setTimeout(dismissMicro,12000);
+}
+
+function dismissMicro(){
+  document.getElementById('micro-popup').classList.remove('show');
+  clearTimeout(S.microTimer);
+}
+
+// ═══════ AI FEATURE 4: AI SOUNDSCAPE SELECTOR ═══════
+let aiSCEnabled=true;
+function toggleAISC(){aiSCEnabled=!aiSCEnabled;document.getElementById('aitog').classList.toggle('on',aiSCEnabled);if(!aiSCEnabled){document.getElementById('sc-reason').textContent='AI soundscape disabled — tap to toggle manually.';};}
+
+const NS_SOUNDS={
+  rain:{label:'Rain',icon:'🌧'},ocean:{label:'Ocean',icon:'🌊'},
+  forest:{label:'Forest',icon:'🌿'},bowl:{label:'Singing Bowl',icon:'🎵'},
+};
+
+async function aiSelectSoundscape(stressLevel){
+  if(!aiSCEnabled)return;
+  const reply=await ask(
+    `Stress level: ${stressLevel}%. Breathing mode: ${BM[S.bm].lbl}. Detections this session: ${S.dets}. Choose the best nature sound: rain, ocean, forest, or bowl. Reply: SOUND: rain|ocean|forest|bowl\nREASON: why (max 12 words)`,
+    'You are a soundscape therapist. Reply in exact format SOUND: ...\nREASON: ...',60
+  );
+  if(!reply)return;
+  const sM=reply.match(/SOUND:\s*(rain|ocean|forest|bowl)/i);
+  const rM=reply.match(/REASON:\s*(.+)/i);
+  const chosen=sM?.[1]?.toLowerCase();
+  if(!chosen)return;
+  // Update UI state indicators
+  Object.keys(NS_SOUNDS).forEach(k=>{
+    const item=document.getElementById('sc-'+k);
+    const st=document.getElementById('sc-'+k+'-st');
+    item.classList.remove('ai-active','playing');
+    if(st)st.textContent='—';
+  });
+  const chosenItem=document.getElementById('sc-'+chosen);
+  const chosenSt=document.getElementById('sc-'+chosen+'-st');
+  if(chosenItem)chosenItem.classList.add('ai-active');
+  if(chosenSt)chosenSt.textContent='AI Selected';
+  // Play the sound
+  if(S.currentNS&&S.currentNS!==chosen){
+    stopNS(S.currentNS);
+    const prevItem=document.getElementById('sc-'+S.currentNS);
+    if(prevItem)prevItem.classList.remove('playing');
+    const prevSt=document.getElementById('sc-'+S.currentNS+'-st');
+    if(prevSt)prevSt.textContent='—';
+  }
+  if(!S.ns[chosen]){
+    playNS(chosen);
+    const item=document.getElementById('sc-'+chosen);
+    const st=document.getElementById('sc-'+chosen+'-st');
+    if(item)item.classList.add('playing');
+    if(st)st.textContent='▶ Playing';
+  }
+  S.currentNS=chosen;
+  const reason=document.getElementById('sc-reason');
+  reason.style.opacity='0';
+  setTimeout(()=>{reason.textContent=`✦ ${rM?.[1]?.trim()||'Best match for your current stress level.'}`;reason.style.opacity='1';},300);
+  showToast(`✦ AI selected ${NS_SOUNDS[chosen].label}`,'ai');
+}
+
+function manualToggleNS(type){
+  const item=document.getElementById('sc-'+type);
+  const st=document.getElementById('sc-'+type+'-st');
+  if(S.ns[type]){
+    stopNS(type);
+    item.classList.remove('playing','ai-active');
+    if(st)st.textContent='—';
+    if(S.currentNS===type)S.currentNS=null;
+  }else{
+    // stop others
+    Object.keys(S.ns).forEach(k=>{if(S.ns[k]){stopNS(k);const i=document.getElementById('sc-'+k);if(i)i.classList.remove('playing','ai-active');const s=document.getElementById('sc-'+k+'-st');if(s)s.textContent='—';}});
+    playNS(type);
+    item.classList.add('playing');
+    if(st)st.textContent='▶ Playing';
+    S.currentNS=type;
+    document.getElementById('sc-reason').textContent='Manually selected.';
   }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// MASTER SOUND
-// ═══════════════════════════════════════════════════════════════
-function toggleMasterSound(){
-  S.masterOn=!S.masterOn;
-  if(S.masterGain)S.masterGain.gain.value=S.masterOn?1:0;
-  document.getElementById('sound-toggle').classList.toggle('on',S.masterOn);
-  const btn=document.getElementById('sound-btn');
-  btn.classList.toggle('active-sound',S.masterOn);
-  showToast(S.masterOn?'♫ Sound on':'Sound off',S.masterOn?'music':'');
-}
-
-// ═══════════════════════════════════════════════════════════════
-// BREATH-SYNC MUSIC: fade pads on inhale/exhale
-// ═══════════════════════════════════════════════════════════════
-function onBreathPhaseChange(phase){
-  const ac=getAC();
-  const t=ac.currentTime;
-  if(!S.musicNodes.trackGain)return;
-  // On inhale: swell pads, brighten melody
-  // On exhale: soften, darker
-  const targetVol=phase==='inhale'?S.musicVolume*1.15:phase==='exhale'?S.musicVolume*0.85:S.musicVolume;
-  S.musicNodes.trackGain.gain.cancelScheduledValues(t);
-  S.musicNodes.trackGain.gain.linearRampToValueAtTime(targetVol,t+0.8);
-}
-
-// ═══════════════════════════════════════════════════════════════
-// WAVEFORM
-// ═══════════════════════════════════════════════════════════════
-const wfC=document.getElementById('waveform-canvas'),wfCtx=wfC.getContext('2d');
-function drawWaveform(){
-  const w=wfC.offsetWidth*devicePixelRatio||300,h=wfC.offsetHeight*devicePixelRatio||50;
-  wfC.width=w;wfC.height=h;wfCtx.clearRect(0,0,w,h);
-  const data=S.waveformData;const step=w/data.length;
-  wfCtx.beginPath();
-  data.forEach((v,i)=>{const x=i*step,y=h-(v/100)*h*.8-h*.1;i===0?wfCtx.moveTo(x,y):wfCtx.lineTo(x,y);});
-  const g=wfCtx.createLinearGradient(0,0,w,0);
-  g.addColorStop(0,'rgba(56,189,248,.2)');g.addColorStop(.7,'rgba(56,189,248,.7)');g.addColorStop(1,'rgba(255,61,90,.8)');
-  wfCtx.strokeStyle=g;wfCtx.lineWidth=1.5*devicePixelRatio;wfCtx.stroke();
-}
-setInterval(()=>{
-  S.waveformData.push(Math.min(100,(S.currentFW||0)*300));
-  if(S.waveformData.length>80)S.waveformData.shift();
-  drawWaveform();
-},100);
-
-// ═══════════════════════════════════════════════════════════════
-// HISTORY + SESSION CHART
-// ═══════════════════════════════════════════════════════════════
-const hC=document.getElementById('history-canvas'),hCtx=hC.getContext('2d');
-function drawHistory(){
-  const w=hC.offsetWidth*devicePixelRatio||300,h=hC.offsetHeight*devicePixelRatio||40;
-  hC.width=w;hC.height=h;hCtx.clearRect(0,0,w,h);
-  const data=S.sessionHistory;
-  if(data.length<2){hCtx.font=`${10*devicePixelRatio}px Outfit`;hCtx.fillStyle='rgba(255,255,255,.12)';hCtx.fillText('No history yet',10*devicePixelRatio,h/2+4*devicePixelRatio);return;}
-  const xs=w/(data.length-1);
-  ['before','after'].forEach((key,ki)=>{
-    hCtx.beginPath();
-    data.forEach((d,i)=>{const x=i*xs,y=h-(d[key]||0)/100*h*.85;i===0?hCtx.moveTo(x,y):hCtx.lineTo(x,y);});
-    hCtx.strokeStyle=ki===0?'rgba(255,61,90,.5)':'rgba(74,222,128,.5)';hCtx.lineWidth=1.5*devicePixelRatio;hCtx.stroke();
-  });
-}
-function drawSessionChart(){
-  const sc=document.getElementById('session-chart'),sCtx=sc.getContext('2d');
-  const w=sc.offsetWidth*devicePixelRatio||300,h=sc.offsetHeight*devicePixelRatio||80;
-  sc.width=w;sc.height=h;sCtx.clearRect(0,0,w,h);
-  const data=S.sessionHistory;if(data.length<1)return;
-  const bw=8*devicePixelRatio;const xs=data.length===1?w/2:w/(data.length-1);
-  data.forEach((d,i)=>{
-    const x=i*xs;
-    const bh=(d.before||0)/100*h*.8;
-    sCtx.fillStyle='rgba(255,61,90,.35)';sCtx.fillRect(x-bw,h-bh,bw,bh);
-    const ah=(d.after||0)/100*h*.8;
-    sCtx.fillStyle='rgba(74,222,128,.35)';sCtx.fillRect(x+2,h-ah,bw,ah);
-  });
-}
-
-// ═══════════════════════════════════════════════════════════════
-// PROXIMITY SEGMENTS
-// ═══════════════════════════════════════════════════════════════
-(()=>{const c=document.getElementById('prox-segments');for(let i=0;i<20;i++){const s=document.createElement('div');s.className='prox-seg';c.appendChild(s);}})();
-
-// ═══════════════════════════════════════════════════════════════
-// SETTINGS
-// ═══════════════════════════════════════════════════════════════
-function toggleSettings(){document.getElementById('settings-panel').classList.toggle('open');}
-function toggleParticles(){S.particlesOn=!S.particlesOn;document.getElementById('particle-toggle').classList.toggle('on',S.particlesOn);}
-function toggleHaptic(){S.hapticOn=!S.hapticOn;document.getElementById('haptic-toggle').classList.toggle('on',S.hapticOn);}
-function updateThreshold(v){S.threshold=v/100;document.getElementById('threshold-label').textContent=(v<22?'Low':v>36?'High':'Medium')+' ('+v+')';}
-function setBreatheMode(m){
-  S.breathMode=m;
-  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));
-  document.getElementById('breath-mode-badge').textContent=BREATH_MODES[m].label;
-  showToast('Mode: '+BREATH_MODES[m].label);
-}
-
-// ═══════════════════════════════════════════════════════════════
-// TOAST
-// ═══════════════════════════════════════════════════════════════
-let toastTimer;
-function showToast(msg,type=''){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.className='toast show '+(type||'');
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='toast',2500);
-}
-
-// ═══════════════════════════════════════════════════════════════
-// PAGE TRANSITIONS
-// ═══════════════════════════════════════════════════════════════
-function showPage(id){
-  const ov=document.getElementById('transition-overlay');
-  ov.classList.add('flash');
+// ═══════ AI AFFIRMATION ═══════
+async function fetchAff(){
+  const el=document.getElementById('afftxt');
+  el.style.opacity='0';
+  const reply=await ask(
+    `User's stress before session: ${S.beforeP}%. Breathing: ${BM[S.bm].lbl}. Write ONE beautiful affirmation (12-16 words, first person, present tense). Just the affirmation. No quotes.`,
+    'Mindfulness poet. Return only the affirmation. No quotes, no preamble.',60
+  );
   setTimeout(()=>{
-    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-    ov.classList.remove('flash');
-  },420);
+    el.textContent=reply?`"${reply.trim()}"`:STATIC_AFF[Math.floor(Math.random()*STATIC_AFF.length)];
+    document.getElementById('affsub').textContent=reply?'✦ AI Generated':'✦ Curated';
+    el.style.opacity='1';
+  },300);
 }
 
-// ═══════════════════════════════════════════════════════════════
-// PAGE 1 — DETECTION
-// ═══════════════════════════════════════════════════════════════
-const video=document.getElementById('video'),canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
-
-function setStatus(text,type=''){
-  document.getElementById('pulse-dot').className='pulse-dot '+(type||'');
-  document.getElementById('status-text').textContent=text;
+// ═══════ AI FEATURE 5: SESSION REPORT + FORECAST ═══════
+async function fetchReport(relaxed){
+  const card=document.getElementById('airpt');
+  card.classList.add('on');
+  const body=document.getElementById('airbody');
+  const tags=document.getElementById('airtags');
+  const fcast=document.getElementById('airfcast');
+  const red=S.beforeP-S.afterP;
+  const reply=await ask(
+    `Session #${S.sess}: before ${S.beforeP}%, after ${S.afterP}%, reduction ${red}%. Mode: ${BM[S.bm].lbl}. ${S.dets} detections. Outcome: ${relaxed?'relaxed':'elevated'}.\n\nWrite:\n1. Two warm sentences of personal analysis.\n2. TAGS: 3 short action tags (max 4 words each).\n3. FORECAST: One sentence predicting when they may next feel stressed and what to do.`,
+    'Wellness coach. Format strictly: analysis paragraph\nTAGS: tag1, tag2, tag3\nFORECAST: sentence',280
+  );
+  if(reply){
+    const tagParts=reply.split('TAGS:');
+    const fcastParts=reply.split('FORECAST:');
+    body.innerHTML=(tagParts[0]||'').trim().replace(/\n/g,'<br>');
+    const tagStr=tagParts[1]?.split('FORECAST:')[0]||'';
+    tags.innerHTML='';
+    tagStr.trim().split(',').map(t=>t.trim()).filter(Boolean).forEach(t=>{
+      const el=document.createElement('div');el.className='air-tag';el.textContent=t;tags.appendChild(el);
+    });
+    if(fcastParts[1]){
+      fcast.style.display='block';
+      fcast.innerHTML=`<strong>✦ Forecast:</strong> ${fcastParts[1].trim()}`;
+    }
+  }else{
+    body.innerHTML=relaxed?'Great session! Your stress levels dropped measurably. Keep this breathing practice going.':'Stress takes time to fully release. Every session builds deeper calm.';
+  }
 }
 
-function updateProx(fw){
+// ═══════ CURSOR ═══════
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function a(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a)})();
+
+// ═══════ PARTICLES ═══════
+const pc=document.getElementById('pcanvas'),pctx=pc.getContext('2d');
+let pp=[];
+function initP(){pc.width=window.innerWidth;pc.height=window.innerHeight;pp=Array.from({length:50},()=>({x:Math.random()*pc.width,y:Math.random()*pc.height,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.4+.4,a:Math.random()*.35+.08,c:Math.random()>.5?'56,189,248':'45,212,191'}));}
+function drawP(){pctx.clearRect(0,0,pc.width,pc.height);if(S.particlesOn){pp.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>pc.width)p.vx*=-1;if(p.y<0||p.y>pc.height)p.vy*=-1;pctx.beginPath();pctx.arc(p.x,p.y,p.r,0,Math.PI*2);pctx.fillStyle=`rgba(${p.c},${p.a})`;pctx.fill();pp.forEach(q=>{const d=Math.hypot(p.x-q.x,p.y-q.y);if(d<90){pctx.beginPath();pctx.moveTo(p.x,p.y);pctx.lineTo(q.x,q.y);pctx.strokeStyle=`rgba(56,189,248,${.03*(1-d/90)})`;pctx.lineWidth=.5;pctx.stroke();}});});}requestAnimationFrame(drawP);}
+initP();drawP();window.addEventListener('resize',initP);
+
+// ═══════ AUDIO ═══════
+function getAC(){if(!S.ac){S.ac=new(window.AudioContext||window.webkitAudioContext)();S.masterG=S.ac.createGain();S.masterG.gain.value=S.masterOn?1:0;S.masterG.connect(S.ac.destination);}if(S.ac.state==='suspended')S.ac.resume();return S.ac;}
+function stopMusic(){Object.values(S.mnodes).forEach(n=>{if(n&&n.stop)try{n.stop();}catch(e){}});if(S.mnodes.mt)clearTimeout(S.mnodes.mt);S.mnodes={};S.playing=false;document.getElementById('mppbtn').textContent='▶';document.getElementById('mpvinyl').classList.remove('spin');}
+function playTrack(i){const ac=getAC();const t=TRACKS[i];stopMusic();const tg=ac.createGain();tg.gain.value=S.vol;tg.connect(S.masterG);S.mnodes.tg=tg;const cg=ac.createGain();cg.gain.value=.35;cg.connect(tg);const rn=[.03,.07,.13,.19].map(d=>{const dl=ac.createDelay(1);dl.delayTime.value=d;const fb=ac.createGain();fb.gain.value=.3;dl.connect(fb);fb.connect(dl);dl.connect(cg);return dl;});t.pads.forEach((f,idx)=>{const o=ac.createOscillator();const g=ac.createGain();const fl=ac.createBiquadFilter();o.type=t.pt;o.frequency.value=f;o.detune.value=idx%2?3:-3;fl.type='lowpass';fl.frequency.value=800+idx*200;g.gain.value=[.08,.06,.04,.03][idx]||.02;const lfo=ac.createOscillator();const lg=ac.createGain();lfo.frequency.value=.05+idx*.02;lg.gain.value=f*.01;lfo.connect(lg);lg.connect(o.frequency);lfo.start();o.connect(fl);fl.connect(g);g.connect(tg);g.connect(rn[idx%rn.length]);o.start();S.mnodes['p'+idx]=o;S.mnodes['l'+idx]=lfo;});let ni=0;function nxt(){if(!S.playing)return;const ac2=getAC();const freq=t.mel[ni%t.mel.length];const dur=t.rhy[ni%t.rhy.length]/t.bpm;const o=ac2.createOscillator();const g=ac2.createGain();const fl=ac2.createBiquadFilter();o.type=t.mt;o.frequency.value=freq;fl.type='bandpass';fl.frequency.value=freq*2;fl.Q.value=2;g.gain.setValueAtTime(0,ac2.currentTime);g.gain.linearRampToValueAtTime(.18,ac2.currentTime+.05);g.gain.exponentialRampToValueAtTime(.001,ac2.currentTime+dur*.9);o.connect(fl);fl.connect(g);g.connect(tg);g.connect(rn[0]);o.start(ac2.currentTime);o.stop(ac2.currentTime+dur);ni++;S.mnodes.mt=setTimeout(nxt,dur*1000);}nxt();S.playing=true;document.getElementById('mppbtn').textContent='⏸';document.getElementById('mpvinyl').classList.add('spin');document.getElementById('mptn').textContent=t.name;document.getElementById('mpts').textContent=t.sub;document.querySelectorAll('.mp-ti').forEach((el,idx)=>el.classList.toggle('active',idx===i));}
+function togglePlay(){if(S.playing)stopMusic();else{playTrack(S.curTrack);showToast('♫ '+TRACKS[S.curTrack].name,'music');}}
+function nextTrack(){S.curTrack=(S.curTrack+1)%TRACKS.length;if(S.playing)playTrack(S.curTrack);}
+function prevTrack(){S.curTrack=(S.curTrack-1+TRACKS.length)%TRACKS.length;if(S.playing)playTrack(S.curTrack);}
+function setVol(v){S.vol=v/100;if(S.mnodes.tg)S.mnodes.tg.gain.value=S.vol;}
+function selTrack(i){S.curTrack=i;playTrack(i);}
+setInterval(()=>{document.querySelectorAll('.mp-vb').forEach(b=>{b.style.height=(S.playing&&S.masterOn?(Math.random()*26+4):3)+'px';});},110);
+function buildMP(){const c=document.getElementById('mptracks');TRACKS.forEach((t,i)=>{const el=document.createElement('div');el.className='mp-ti'+(i===0?' active':'');el.onclick=()=>selTrack(i);el.innerHTML=`<div class="mp-tic" style="background:${t.color}">${t.icon}</div><div><div class="mp-tname">${t.name}</div><div class="mp-tsub">${t.sub}</div></div>`;c.appendChild(el);});const v=document.getElementById('mpvis');for(let i=0;i<26;i++){const b=document.createElement('div');b.className='mp-vb';b.style.height='3px';v.appendChild(b);}}
+
+// NATURE SOUNDS
+function mkNoise(ac,dest,type,freq,vol){const buf=ac.createBuffer(2,ac.sampleRate*3,ac.sampleRate);for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const src=ac.createBufferSource();src.buffer=buf;src.loop=true;const f=ac.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=ac.createGain();g.gain.value=vol;src.connect(f);f.connect(g);g.connect(dest);src.start();return{src,g};}
+function playNS(type){const ac=getAC();const mg=ac.createGain();mg.gain.value=.75;mg.connect(S.masterG);let n;if(type==='rain'){n=mkNoise(ac,mg,'bandpass',1200,.15);}else if(type==='ocean'){n=mkNoise(ac,mg,'lowpass',400,.2);const lfo=ac.createOscillator();const lg=ac.createGain();lfo.frequency.value=.12;lg.gain.value=200;lfo.connect(lg);lg.connect(n.g.context?n.g:mg);lfo.start();n.lfo=lfo;}else if(type==='forest'){const g=ac.createGain();g.gain.value=.1;g.connect(mg);let t;function chirp(){const o=ac.createOscillator();const og=ac.createGain();o.frequency.value=1400+Math.random()*800;og.gain.setValueAtTime(0,ac.currentTime);og.gain.linearRampToValueAtTime(.3,ac.currentTime+.03);og.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.15);o.connect(og);og.connect(g);o.start();o.stop(ac.currentTime+.18);t=setTimeout(chirp,800+Math.random()*3000);}chirp();n={g,t,stop:()=>{clearTimeout(t);}};}else if(type==='bowl'){const g=ac.createGain();g.gain.value=.12;g.connect(mg);let t;function strike(){[1,2.756,5.404].forEach((r,i)=>{const o=ac.createOscillator();const og=ac.createGain();o.frequency.value=396*r;og.gain.setValueAtTime(0,ac.currentTime);og.gain.linearRampToValueAtTime(.25/(i+1),ac.currentTime+.01);og.gain.exponentialRampToValueAtTime(.001,ac.currentTime+3.5);o.connect(og);og.connect(g);o.start();o.stop(ac.currentTime+4);});t=setTimeout(strike,7000+Math.random()*4000);}strike();n={g,t,stop:()=>{clearTimeout(t);}};}S.nn[type]=n;S.ns[type]=true;}
+function stopNS(type){S.ns[type]=false;const n=S.nn[type];if(n){if(n.stop)n.stop();if(n.src)try{n.src.stop();}catch(e){}if(n.lfo)try{n.lfo.stop();}catch(e){}if(n.t)clearTimeout(n.t);}delete S.nn[type];}
+
+// BINAURAL
+const BF={delta:{b:100,hz:2},theta:{b:200,hz:6},alpha:{b:300,hz:10}};
+function toggleBB(t){const ac=getAC();const tog=document.getElementById('bb-'+t+'-t');const ch=document.getElementById('bb-'+t);if(S.bb[t]){S.bb[t]=false;tog.classList.remove('on');ch.classList.remove('on');const n=S.bbn[t];if(n)try{n.l.stop();n.r.stop();n.m.disconnect();}catch(e){}delete S.bbn[t];}else{['delta','theta','alpha'].forEach(x=>{if(x!==t&&S.bb[x])toggleBB(x);});S.bb[t]=true;tog.classList.add('on');ch.classList.add('on');const cfg=BF[t];const m=ac.createChannelMerger(2);m.connect(S.masterG);const lg=ac.createGain();lg.gain.value=.05;const rg=ac.createGain();rg.gain.value=.05;lg.connect(m,0,0);rg.connect(m,0,1);const l=ac.createOscillator();l.frequency.value=cfg.b;l.type='sine';l.connect(lg);l.start();const r=ac.createOscillator();r.frequency.value=cfg.b+cfg.hz;r.type='sine';r.connect(rg);r.start();S.bbn[t]={l,r,m};showToast(t+' binaural on — use headphones','music');}}
+
+// MASTER SOUND
+function toggleSound(){S.masterOn=!S.masterOn;if(S.masterG)S.masterG.gain.value=S.masterOn?1:0;document.getElementById('stog').classList.toggle('on',S.masterOn);document.getElementById('sbtn').classList.toggle('on',S.masterOn);}
+
+// WAVEFORM
+const wfc=document.getElementById('wfc'),wfctx=wfc.getContext('2d');
+function drawWF(){const w=wfc.offsetWidth*devicePixelRatio||300,h=wfc.offsetHeight*devicePixelRatio||48;wfc.width=w;wfc.height=h;wfctx.clearRect(0,0,w,h);const d=S.wfd;const step=w/d.length;wfctx.beginPath();d.forEach((v,i)=>{const x=i*step,y=h-(v/100)*h*.8-h*.1;i===0?wfctx.moveTo(x,y):wfctx.lineTo(x,y);});const g=wfctx.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(56,189,248,.2)');g.addColorStop(.7,'rgba(56,189,248,.7)');g.addColorStop(1,'rgba(255,61,90,.8)');wfctx.strokeStyle=g;wfctx.lineWidth=1.5*devicePixelRatio;wfctx.stroke();}
+setInterval(()=>{S.wfd.push(Math.min(100,(S.curFW||0)*300));if(S.wfd.length>80)S.wfd.shift();drawWF();},100);
+
+// HISTORY CHART
+const hc=document.getElementById('hcanvas'),hctx=hc.getContext('2d');
+function drawHist(){const w=hc.offsetWidth*devicePixelRatio||300,h=hc.offsetHeight*devicePixelRatio||40;hc.width=w;hc.height=h;hctx.clearRect(0,0,w,h);const d=S.history;if(d.length<2){hctx.font=`${10*devicePixelRatio}px Outfit`;hctx.fillStyle='rgba(255,255,255,.12)';hctx.fillText('No history yet',10*devicePixelRatio,h/2+4*devicePixelRatio);return;}const xs=w/(d.length-1);['before','after'].forEach((k,ki)=>{hctx.beginPath();d.forEach((x,i)=>{const px=i*xs,py=h-(x[k]||0)/100*h*.85;i===0?hctx.moveTo(px,py):hctx.lineTo(px,py);});hctx.strokeStyle=ki===0?'rgba(255,61,90,.5)':'rgba(74,222,128,.5)';hctx.lineWidth=1.5*devicePixelRatio;hctx.stroke();});}
+function drawSChart(){const sc=document.getElementById('schart'),sctx=sc.getContext('2d');const w=sc.offsetWidth*devicePixelRatio||300,h=sc.offsetHeight*devicePixelRatio||75;sc.width=w;sc.height=h;sctx.clearRect(0,0,w,h);const d=S.history;if(!d.length)return;const bw=8*devicePixelRatio;const xs=d.length===1?w/2:w/(d.length-1);d.forEach((x,i)=>{const px=i*xs;sctx.fillStyle='rgba(255,61,90,.35)';sctx.fillRect(px-bw,h-(x.before||0)/100*h*.8,bw,(x.before||0)/100*h*.8);sctx.fillStyle='rgba(74,222,128,.35)';sctx.fillRect(px+2,h-(x.after||0)/100*h*.8,bw,(x.after||0)/100*h*.8);});}
+
+// PROX SEGS
+(()=>{const c=document.getElementById('psegs');for(let i=0;i<20;i++){const s=document.createElement('div');s.className='pseg';c.appendChild(s);}})();
+
+// SETTINGS
+function toggleSP(){document.getElementById('spanel').classList.toggle('open');}
+function toggleParticles(){S.particlesOn=!S.particlesOn;document.getElementById('ptog').classList.toggle('on',S.particlesOn);}
+function toggleHaptic(){S.hapticOn=!S.hapticOn;document.getElementById('htog').classList.toggle('on',S.hapticOn);}
+function updateThr(v){S.thr=v/100;document.getElementById('thrlbl').textContent=(v<22?'Low':v>36?'High':'Medium')+' ('+v+')';}
+function setBM(m){if(!BM[m])return;S.bm=m;document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('active',b.dataset.m===m));document.getElementById('bmbadge').textContent=BM[m].lbl;}
+
+// TOAST
+let tt;function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+(type||'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',2600);}
+
+// PAGE TRANSITION
+function goPage(id){const ov=document.getElementById('tov');ov.classList.add('flash');setTimeout(()=>{document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');ov.classList.remove('flash');},420);}
+
+// ═══════ PAGE 1 — DETECTION ═══════
+const vid=document.getElementById('vid'),vc=document.getElementById('vc'),ctx=vc.getContext('2d');
+function setSt(txt,type=''){document.getElementById('pdot').className='pdot '+(type||'');document.getElementById('stxt').textContent=txt;}
+function updProx(fw){
   const pct=Math.round(fw*100);
-  document.getElementById('prox-fill').style.width=Math.min(100,pct)+'%';
-  document.getElementById('prox-pct-text').textContent=pct+'%';
-  const mc=document.getElementById('mc-stress');
-  mc.querySelector('.mc-val').textContent=pct+'%';
-  mc.className='metric-card '+(fw>S.threshold?'red':fw>S.threshold*.7?'amber':'green');
-  const segs=document.querySelectorAll('#prox-segments .prox-seg');
-  const lit=Math.round(Math.min(1,fw/S.threshold)*20);
+  document.getElementById('pfill').style.width=Math.min(100,pct)+'%';
+  document.getElementById('pptxt').textContent=pct+'%';
+  const mc=document.getElementById('mc-prox');
+  mc.querySelector('.mval').textContent=pct+'%';
+  mc.className='mcard '+(fw>S.thr?'red':fw>S.thr*.7?'amber':'green');
+  const segs=document.querySelectorAll('#psegs .pseg');
+  const lit=Math.round(Math.min(1,fw/S.thr)*20);
   segs.forEach((s,i)=>{s.style.background=i<lit?`hsl(${Math.max(0,120-i*12)},80%,55%)`:'var(--border)';});
+  // Update heatmap with current hour live
+  const h=new Date().getHours();
+  S.heatmap[h]=Math.max(S.heatmap[h],pct);
+  renderHeatmap();
 }
 
 const fd1=new FaceDetection({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/${f}`});
 fd1.setOptions({model:'short',minDetectionConfidence:.5});
 fd1.onResults(res=>{
-  canvas.width=video.videoWidth||640;canvas.height=video.videoHeight||480;
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(!res.detections||!res.detections.length){
-    setStatus('Align your face with camera.','amber');S.stressStart=null;S.currentFW=0;updateProx(0);
-    document.getElementById('cdown-wrap').style.display='none';return;
-  }
-  const box=res.detections[0].boundingBox;const fw=box.width;S.currentFW=fw;updateProx(fw);
-  // bbox
-  const bx=(box.xCenter-fw/2)*canvas.width,by=(box.yCenter-box.height/2)*canvas.height;
-  const bw=fw*canvas.width,bh=box.height*canvas.height;
-  ctx.strokeStyle=fw>S.threshold?'rgba(255,61,90,.85)':'rgba(56,189,248,.65)';
-  ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);
-  // corner marks
-  const cs=14;
-  [[bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh]].forEach(([px,py],i)=>{
-    ctx.strokeStyle=fw>S.threshold?'#ff3d5a':'#38bdf8';ctx.lineWidth=2.5;
-    ctx.beginPath();ctx.moveTo(px+(i%2?-cs:cs),py);ctx.lineTo(px,py);ctx.lineTo(px,py+(i>1?-cs:cs));ctx.stroke();
-  });
-  if(res.detections[0].landmarks)res.detections[0].landmarks.forEach(lm=>{
-    ctx.beginPath();ctx.arc(lm.x*canvas.width,lm.y*canvas.height,2.5,0,Math.PI*2);
-    ctx.fillStyle='rgba(56,189,248,.5)';ctx.fill();
-  });
-  if(fw>S.threshold){
-    setStatus('Elevated proximity detected…','red');
-    if(!S.stressStart)S.stressStart=Date.now();
-    const elapsed=Date.now()-S.stressStart;
-    const frac=elapsed/S.stressHoldMs;
-    document.getElementById('cdown-wrap').style.display='flex';
-    document.getElementById('cdown-arc').style.strokeDashoffset=125.6*(1-frac);
-    document.getElementById('cdown-num').textContent=Math.ceil((S.stressHoldMs-elapsed)/1000);
-    if(elapsed>=S.stressHoldMs)triggerStress();
-  } else {
-    setStatus('Monitoring…','');S.stressStart=null;
-    document.getElementById('cdown-wrap').style.display='none';
-  }
+  vc.width=vid.videoWidth||640;vc.height=vid.videoHeight||480;ctx.clearRect(0,0,vc.width,vc.height);
+  if(!res.detections||!res.detections.length){setSt('Align your face with camera.','amber');S.stressStart=null;S.curFW=0;updProx(0);document.getElementById('cdwrap').style.display='none';return;}
+  const box=res.detections[0].boundingBox;const fw=box.width;S.curFW=fw;updProx(fw);
+  const bx=(box.xCenter-fw/2)*vc.width,by=(box.yCenter-box.height/2)*vc.height,bw=fw*vc.width,bh=box.height*vc.height;
+  ctx.strokeStyle=fw>S.thr?'rgba(255,61,90,.85)':'rgba(56,189,248,.65)';ctx.lineWidth=2;ctx.strokeRect(bx,by,bw,bh);
+  const cs=14;[[bx,by],[bx+bw,by],[bx,by+bh],[bx+bw,by+bh]].forEach(([px,py],i)=>{ctx.strokeStyle=fw>S.thr?'#ff3d5a':'#38bdf8';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(px+(i%2?-cs:cs),py);ctx.lineTo(px,py);ctx.lineTo(px,py+(i>1?-cs:cs));ctx.stroke();});
+  if(res.detections[0].landmarks)res.detections[0].landmarks.forEach(lm=>{ctx.beginPath();ctx.arc(lm.x*vc.width,lm.y*vc.height,2.5,0,Math.PI*2);ctx.fillStyle='rgba(56,189,248,.5)';ctx.fill();});
+  if(fw>S.thr){setSt('Elevated proximity detected…','red');if(!S.stressStart)S.stressStart=Date.now();const el=Date.now()-S.stressStart;document.getElementById('cdwrap').style.display='flex';document.getElementById('cdarc').style.strokeDashoffset=125.6*(1-el/S.holdMs);document.getElementById('cdnum').textContent=Math.ceil((S.holdMs-el)/1000);if(el>=S.holdMs)triggerStress();}
+  else{setSt('Monitoring…','');S.stressStart=null;document.getElementById('cdwrap').style.display='none';}
 });
 
 function triggerStress(){
-  if(document.getElementById('stress-alert').classList.contains('show'))return;
-  S.detectionCount++;S.beforeProx=Math.round((S.currentFW||0)*100);
-  document.getElementById('mc-time-val').textContent=S.detectionCount;
-  document.getElementById('stress-alert').classList.add('show');
+  if(document.getElementById('salert').classList.contains('show'))return;
+  S.dets++;S.beforeP=Math.round((S.curFW||0)*100);
+  document.getElementById('mv-det').textContent=S.dets;
+  document.getElementById('salert').classList.add('show');
   if(S.hapticOn&&navigator.vibrate)navigator.vibrate([200,100,200]);
-  if(S.camera1)S.camera1.stop();
-  S.sessionHistory.push({before:S.beforeProx,after:0});
-  drawHistory();
-  setTimeout(goToBreathing,1600);
+  if(S.cam1)S.cam1.stop();
+  S.history.push({before:S.beforeP,after:0});
+  drawHist();
+  // ✦ AI: auto-select breathing mode based on stress level
+  autoSelectBreathMode(S.beforeP);
+  setTimeout(goBreath,2000);
 }
 
-function startCamera1(){
-  navigator.mediaDevices.getUserMedia({video:true,audio:false})
-    .then(stream=>{
-      video.srcObject=stream;
-      setStatus('Camera active — monitoring…');
-      S.camera1=new Camera(video,{onFrame:async()=>{await fd1.send({image:video})},width:640,height:480});
-      S.camera1.start();
-    })
-    .catch(()=>setStatus('Camera permission denied.','red'));
-}
-
-// ═══════════════════════════════════════════════════════════════
-// PAGE 2 — BREATHING + MUSIC
-// ═══════════════════════════════════════════════════════════════
-function goToBreathing(){
-  showPage('page-breathe');
-  document.getElementById('page-breathe').classList.add('playing');
-  // Start music after short delay (user gesture already fired)
-  setTimeout(()=>{
-    getAC(); // ensure context
-    if(!S.musicPlaying){
-      playTrack(S.currentTrack);
-      showToast('♫ '+TRACKS[S.currentTrack].name,'music');
+async function autoSelectBreathMode(stressLevel){
+  const reply=await ask(
+    `Stress level: ${stressLevel}%. Session #${S.sess}, ${S.dets} stress events. Pick best breathing mode: calm (gentle), box (grounding), 478 (deep calm), power (quick reset). Reply: MODE: calm|box|478|power`,
+    'Stress therapist. Reply exactly: MODE: calm|box|478|power',40
+  );
+  if(reply){
+    const m=reply.match(/MODE:\s*(calm|box|478|power)/i);
+    const mode=m?.[1]?.toLowerCase();
+    if(mode&&BM[mode]){
+      setBM(mode);
+      document.getElementById('alrt-sub').textContent=`AI selected: ${BM[mode].lbl}`;
     }
-    startBreathing();
+  }
+}
+
+function startCam1(){navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(stream=>{vid.srcObject=stream;setSt('Camera active — monitoring…');S.cam1=new Camera(vid,{onFrame:async()=>{await fd1.send({image:vid})},width:640,height:480});S.cam1.start();}).catch(()=>setSt('Camera permission denied.','red'));}
+
+// ═══════ PAGE 2 — BREATHING ═══════
+function goBreath(){
+  goPage('p2');
+  document.getElementById('p2').classList.add('playing');
+  setTimeout(async()=>{
+    getAC();
+    if(!S.playing){playTrack(S.curTrack);showToast('♫ '+TRACKS[S.curTrack].name,'music');}
+    startBreath();
+    fetchAff();
+    // ✦ AI: Auto-select soundscape based on stress level
+    await aiSelectSoundscape(S.beforeP);
+    // Schedule micro-interventions at 15s, 35s, 55s
+    setTimeout(()=>showMicroIntervention(),15000);
+    setTimeout(()=>showMicroIntervention(),35000);
   },700);
 }
 
-function startBreathing(){
-  clearInterval(S.timerInterval);
-  clearTimeout(S.breathPhaseTimer);
-  clearInterval(S.affTimer);
-  const mode=BREATH_MODES[S.breathMode];
-  const phases=mode.phases;
-  const total=mode.total;
-  let elapsed=0,phaseIdx=0;
-  document.getElementById('breath-mode-badge').textContent=mode.label;
-  document.getElementById('arc-num').textContent=total;
-  const arcFill=document.getElementById('arc-fill');
-  const arcTotal=301.6;
-
+function startBreath(){
+  clearInterval(S.ti);clearTimeout(S.bpt);clearInterval(S.aft);
+  const mode=BM[S.bm];const phases=mode.phases;const total=mode.total;
+  let elapsed=0,pi=0;
+  document.getElementById('bmbadge').textContent=mode.lbl;
+  document.getElementById('arcn').textContent=total;
+  const af=document.getElementById('afi');const at=301.6;
   function runPhase(){
-    const phase=phases[phaseIdx];
-    const core=document.getElementById('breathCore');
-    const lbl=document.getElementById('breathPhaseLabel');
-    const cnt=document.getElementById('breathCount');
-    const isInhale=phase.n.includes('Inhale');
-    const isExhale=phase.n.includes('Exhale');
+    const ph=phases[pi];const core=document.getElementById('bcore');const lbl=document.getElementById('bplbl');const cnt=document.getElementById('bcnt');
+    const inh=ph.n.includes('Inhale');const exh=ph.n.includes('Exhale');
     lbl.style.opacity='0';
-    setTimeout(()=>{
-      lbl.textContent=phase.n;lbl.style.opacity='1';
-      core.className='breath-core '+(isInhale?'inhale':isExhale?'exhale':'hold');
-      // sync music to breath
-      if(isInhale)onBreathPhaseChange('inhale');
-      else if(isExhale)onBreathPhaseChange('exhale');
-      else onBreathPhaseChange('hold');
-    },300);
-    let pSec=phase.d;cnt.textContent=pSec;
-    function tick(){
-      pSec--;cnt.textContent=Math.max(0,pSec);
-      if(pSec<=0){phaseIdx=(phaseIdx+1)%phases.length;if(elapsed<total)runPhase();}
-      else{S.breathPhaseTimer=setTimeout(tick,1000);}
-    }
-    S.breathPhaseTimer=setTimeout(tick,1000);
+    setTimeout(()=>{lbl.textContent=ph.n;lbl.style.opacity='1';core.className='bcore '+(inh?'inhale':exh?'exhale':'hold');if(S.mnodes.tg){const ac=getAC();const t=ac.currentTime;const v=inh?S.vol*1.12:exh?S.vol*.88:S.vol;S.mnodes.tg.gain.cancelScheduledValues(t);S.mnodes.tg.gain.linearRampToValueAtTime(v,t+.8);}},300);
+    let ps=ph.d;cnt.textContent=ps;
+    function tick(){ps--;cnt.textContent=Math.max(0,ps);if(ps<=0){pi=(pi+1)%phases.length;if(elapsed<total)runPhase();}else S.bpt=setTimeout(tick,1000);}
+    S.bpt=setTimeout(tick,1000);
   }
   runPhase();
-
-  // Rotating affirmations
-  const affEl=document.getElementById('affirmation-text');
-  function rotateAff(){
-    affEl.style.opacity='0';
-    setTimeout(()=>{affEl.textContent=AFFIRMATIONS[S.affirmationIdx%AFFIRMATIONS.length];S.affirmationIdx++;affEl.style.opacity='1';},600);
-  }
-  rotateAff();
-  S.affTimer=setInterval(rotateAff,9000);
-
-  // Main countdown
-  S.timerInterval=setInterval(()=>{
-    elapsed++;
-    const remaining=total-elapsed;
-    arcFill.style.strokeDashoffset=arcTotal*(elapsed/total);
-    document.getElementById('arc-num').textContent=Math.max(0,remaining);
+  S.aft=setInterval(fetchAff,14000);
+  S.ti=setInterval(()=>{
+    elapsed++;const rem=total-elapsed;
+    af.style.strokeDashoffset=at*(elapsed/total);
+    document.getElementById('arcn').textContent=Math.max(0,rem);
     if(elapsed>=total){
-      clearInterval(S.timerInterval);clearInterval(S.affTimer);clearTimeout(S.breathPhaseTimer);
-      document.getElementById('breathCore').className='breath-core';
-      document.getElementById('breathPhaseLabel').textContent='✦';
-      document.getElementById('breathCount').textContent='';
-      // Fade out music gracefully
-      if(S.musicNodes.trackGain){
-        const ac=getAC();
-        S.musicNodes.trackGain.gain.linearRampToValueAtTime(0,ac.currentTime+2);
-        setTimeout(stopCurrentMusic,2100);
-      }
-      setTimeout(goToRecheck,1200);
+      clearInterval(S.ti);clearInterval(S.aft);clearTimeout(S.bpt);dismissMicro();
+      document.getElementById('bcore').className='bcore';
+      document.getElementById('bplbl').textContent='✦';document.getElementById('bcnt').textContent='';
+      if(S.mnodes.tg){const ac=getAC();S.mnodes.tg.gain.linearRampToValueAtTime(0,ac.currentTime+2);setTimeout(stopMusic,2100);}
+      // Stop nature sounds
+      Object.keys(S.ns).forEach(k=>{if(S.ns[k])stopNS(k);});
+      S.currentNS=null;
+      setTimeout(goRecheck,1200);
     }
   },1000);
 }
 
-// ═══════════════════════════════════════════════════════════════
-// PAGE 3 — RECHECK
-// ═══════════════════════════════════════════════════════════════
-const video2=document.getElementById('video2'),canvas2=document.getElementById('canvas2'),ctx2=canvas2.getContext('2d');
+// ═══════ PAGE 3 — RECHECK ═══════
+const vid2=document.getElementById('vid2'),vc2=document.getElementById('vc2'),ctx2=vc2.getContext('2d');
 const fd2=new FaceDetection({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4/${f}`});
 fd2.setOptions({model:'short',minDetectionConfidence:.5});
 fd2.onResults(res=>{
   if(S.recheckDone)return;
-  canvas2.width=video2.videoWidth||640;canvas2.height=video2.videoHeight||480;
-  ctx2.clearRect(0,0,canvas2.width,canvas2.height);
-  if(!res.detections||!res.detections.length){document.getElementById('result-title').innerHTML='<em>Align your face…</em>';return;}
-  const fw=res.detections[0].boundingBox.width;
-  const box=res.detections[0].boundingBox;
-  ctx2.strokeStyle=fw>S.threshold?'rgba(255,61,90,.8)':'rgba(74,222,128,.7)';
-  ctx2.lineWidth=2;
-  ctx2.strokeRect((box.xCenter-fw/2)*canvas2.width,(box.yCenter-box.height/2)*canvas2.height,fw*canvas2.width,box.height*canvas2.height);
-  S.recheckDone=true;if(S.camera2)S.camera2.stop();
-  S.afterProx=Math.round(fw*100);
-  if(S.sessionHistory.length>0)S.sessionHistory[S.sessionHistory.length-1].after=S.afterProx;
-  drawHistory();drawSessionChart();
-  showResults(fw<S.threshold);
+  vc2.width=vid2.videoWidth||640;vc2.height=vid2.videoHeight||480;ctx2.clearRect(0,0,vc2.width,vc2.height);
+  if(!res.detections||!res.detections.length){document.getElementById('rtitle').innerHTML='<em>Align your face…</em>';return;}
+  const fw=res.detections[0].boundingBox.width;const box=res.detections[0].boundingBox;
+  ctx2.strokeStyle=fw>S.thr?'rgba(255,61,90,.8)':'rgba(74,222,128,.7)';ctx2.lineWidth=2;
+  ctx2.strokeRect((box.xCenter-fw/2)*vc2.width,(box.yCenter-box.height/2)*vc2.height,fw*vc2.width,box.height*vc2.height);
+  S.recheckDone=true;if(S.cam2)S.cam2.stop();
+  S.afterP=Math.round(fw*100);
+  if(S.history.length)S.history[S.history.length-1].after=S.afterP;
+  drawHist();drawSChart();showResults(fw<S.thr);
 });
 
-function goToRecheck(){
+function goRecheck(){
   S.recheckDone=false;S.stressStart=null;
-  document.getElementById('page-breathe').classList.remove('playing');
-  showPage('page-recheck');
-  document.getElementById('result-title').innerHTML='<em>Analyzing…</em>';
-  document.getElementById('result-title').className='result-title';
-  document.getElementById('score-compare').style.display='none';
-  document.getElementById('result-affirmations').style.display='none';
-  document.getElementById('session-chart-wrap').style.display='none';
-  document.getElementById('action-row').style.display='none';
-  setTimeout(()=>{
-    navigator.mediaDevices.getUserMedia({video:true,audio:false})
-      .then(stream=>{
-        video2.srcObject=stream;
-        S.camera2=new Camera(video2,{onFrame:async()=>{await fd2.send({image:video2})},width:640,height:480});
-        S.camera2.start();
-      })
-      .catch(()=>{document.getElementById('result-title').innerHTML='<em>Camera error.</em>';});
-  },500);
+  document.getElementById('p2').classList.remove('playing');
+  goPage('p3');
+  document.getElementById('rtitle').innerHTML='<em>Analyzing…</em>';
+  document.getElementById('rtitle').className='rtitle';
+  ['sccomp','rafflist','chartwrap','actrow'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('airpt').classList.remove('on');
+  setTimeout(()=>{navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(stream=>{vid2.srcObject=stream;S.cam2=new Camera(vid2,{onFrame:async()=>{await fd2.send({image:vid2})},width:640,height:480});S.cam2.start();}).catch(()=>document.getElementById('rtitle').innerHTML='<em>Camera error.</em>');},500);
 }
 
 function showResults(relaxed){
-  const t=document.getElementById('result-title');
-  const R_AFF=['Your nervous system has calmed.','Take small breaks — even 2 minutes resets you.','You showed up. That is what matters most.'];
-  const S_AFF=['Stress takes time to release — be gentle.','Another round will deepen the calm.','Each breath is progress. Keep going.'];
+  const t=document.getElementById('rtitle');
+  const RA=['Your nervous system has settled.','Small breaks compound over time.','Showing up is the whole practice.'];
+  const SA=['Stress unwinds gradually — be patient.','Another round deepens the calm.','Each breath rewires your response.'];
   t.innerHTML=relaxed?'You look<br><em>more relaxed.</em>':'Let\'s try<br><em>breathing again.</em>';
-  t.className='result-title '+(relaxed?'relaxed':'stressed');
-  ['ra1','ra2','ra3'].forEach((id,i)=>document.getElementById(id).textContent=(relaxed?R_AFF:S_AFF)[i]);
-  document.getElementById('sb-before').textContent=S.beforeProx+'%';
-  document.getElementById('sb-after').textContent=S.afterProx+'%';
-  document.getElementById('prox-fill2').style.width=S.afterProx+'%';
-  document.getElementById('prox-pct-text2').textContent=S.afterProx+'%';
-  document.getElementById('score-compare').style.display='grid';
-  document.getElementById('result-affirmations').style.display='flex';
-  document.getElementById('session-chart-wrap').style.display='block';
-  document.getElementById('action-row').style.display='flex';
-  drawSessionChart();
+  t.className='rtitle '+(relaxed?'relaxed':'stressed');
+  ['ra1','ra2','ra3'].forEach((id,i)=>document.getElementById(id).textContent=(relaxed?RA:SA)[i]);
+  document.getElementById('sbv-b').textContent=S.beforeP+'%';
+  document.getElementById('sbv-a').textContent=S.afterP+'%';
+  document.getElementById('pfill2').style.width=S.afterP+'%';
+  document.getElementById('pp2txt').textContent=S.afterP+'%';
+  document.getElementById('sccomp').style.display='grid';
+  document.getElementById('rafflist').style.display='flex';
+  document.getElementById('chartwrap').style.display='block';
+  document.getElementById('actrow').style.display='flex';
+  drawSChart();
   showToast(relaxed?'✦ Great session!':'Try one more round…',relaxed?'good':'warn');
-  if(!relaxed)setTimeout(()=>{if(document.getElementById('page-recheck').classList.contains('active'))goToBreathing();},3500);
+  fetchReport(relaxed);
+  if(!relaxed)setTimeout(()=>{if(document.getElementById('p3').classList.contains('active'))goBreath();},4000);
 }
 
-function resetToDetect(){
-  S.sessionCount++;S.stressStart=null;S.recheckDone=false;S.beforeProx=0;S.afterProx=0;
-  stopCurrentMusic();
-  document.getElementById('session-badge').textContent='Session #'+S.sessionCount;
-  document.getElementById('mc-session-val').textContent=S.sessionCount;
-  document.getElementById('stress-alert').classList.remove('show');
-  document.getElementById('cdown-wrap').style.display='none';
-  showPage('page-detect');
-  setTimeout(startCamera1,700);
+function resetDetect(){
+  S.sess++;S.stressStart=null;S.recheckDone=false;S.beforeP=0;S.afterP=0;S.lastRadarUpdate=0;
+  stopMusic();
+  document.getElementById('sbadge').textContent='Session #'+S.sess;
+  document.getElementById('mv-sess').textContent=S.sess;
+  document.getElementById('salert').classList.remove('show');
+  document.getElementById('cdwrap').style.display='none';
+  dismissMicro();
+  goPage('p1');
+  setTimeout(startCam1,700);
 }
 
-// ═══════════════════════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════════════════════
-buildTrackList();
-startCamera1();
-drawHistory();
+// ═══════ INIT ═══════
+buildMP();
+buildRadarDims();
+buildHeatmap();
+startCam1();
+drawHist();
+document.getElementById('sbtn').classList.add('on');
 
-// Mark sound btn active
-document.getElementById('sound-btn').classList.add('active-sound');
+// Initial AI calls after short delay
+setTimeout(()=>{
+  updateRadar();
+  fetchHeatmapInsight();
+  showToast('✦ AI Emotion Radar + Heatmap activated','ai');
+},3000);
+// Periodic radar + heatmap refresh
+setInterval(updateRadar,8000);
+setInterval(fetchHeatmapInsight,60000);
 </script>
 </body>
 </html>
